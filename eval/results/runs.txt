@@ -1,3 +1,4 @@
 2026-12-11 12:10 | baseline: usually 1 to 2 labels | n=20 | right 15 | wrong 28 | missed 11 | precision 35% | recall 58% | Cost: $0.0108
 2026-12-11 13:38 | exp 1: pick exactly one label by default | n: 20 | right: 12 | wrong: 19 |  missed: 14 | precision: 39% | recall: 46% | Cost: $0.0108 
 2026-12-11 13:45 | exp 1 (champion) at n=80 | n: 80 | right: 57 | wrong: 62 |  missed: 47 | precision: 48% | recall: 55% | Cost: $0.0501 
+2026-12-11 14:02 | exp 1 (champion) at n=80 | n: 80 | right: 56 | wrong: 59 |  missed: 48 | precision: 49% | recall: 54% | Cost: $0.0506 
