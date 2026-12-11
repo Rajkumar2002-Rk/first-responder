@@ -3,7 +3,7 @@ import json, os
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "exp 1 (champion) at n=80"
+RUN_NOTE = "exp 2: type label first, then at most one more"
 SAMPLE_PER_REPO = 20
 
 def compare(predicted, golds):
