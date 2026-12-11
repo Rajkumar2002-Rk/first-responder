@@ -1,0 +1,1134 @@
+{
+  "python-poetry/poetry": [
+    {
+      "description": "Something isn't working as expected",
+      "name": "kind/bug"
+    },
+    {
+      "description": "Related to the dependency resolver",
+      "name": "area/solver"
+    },
+    {
+      "description": "Related to PEP 517 packaging (see poetry-core)",
+      "name": "area/build-system"
+    },
+    {
+      "description": "Related to 'poetry init'/project creation",
+      "name": "area/init"
+    },
+    {
+      "description": "Related to the command line",
+      "name": "area/cli"
+    },
+    {
+      "description": "Related to the dependency installer",
+      "name": "area/installer"
+    },
+    {
+      "description": "Related to configuration management",
+      "name": "area/config"
+    },
+    {
+      "description": "Feature requests/implementations",
+      "name": "kind/feature"
+    },
+    {
+      "description": "Documentation issues/improvements",
+      "name": "area/docs"
+    },
+    {
+      "description": "Related to PyPI/PEP 503 publishing",
+      "name": "area/publishing"
+    },
+    {
+      "description": "Related to virtualenv management",
+      "name": "area/venv"
+    },
+    {
+      "description": "Related to plugins/plugin API",
+      "name": "area/plugin-api"
+    },
+    {
+      "description": "Related to the test suite",
+      "name": "area/testing"
+    },
+    {
+      "description": "Pulls that refactor, or clean-up code",
+      "name": "kind/refactor"
+    },
+    {
+      "description": "Meta-issues/PRs as part of the release process",
+      "name": "kind/release"
+    },
+    {
+      "description": "Bad error messages/insufficient error handling",
+      "name": "area/error-handling"
+    },
+    {
+      "description": "User questions (candidates for conversion to discussion)",
+      "name": "kind/question"
+    },
+    {
+      "description": "Related to the poetry-core library",
+      "name": "area/core"
+    },
+    {
+      "description": "Not a bug or feature, but improves usability or performance",
+      "name": "kind/enhancement"
+    },
+    {
+      "description": "Requires changes to poetry-core first",
+      "name": "status/waiting-on-core"
+    },
+    {
+      "description": "Duplicate issues",
+      "name": "status/duplicate"
+    },
+    {
+      "description": "Features and improvements related to the user experience",
+      "name": "area/ux"
+    },
+    {
+      "description": "Frequently duplicated/potential addition to FAQ",
+      "name": "area/docs/faq"
+    },
+    {
+      "description": "Meta-issues for the repository/forge itself",
+      "name": "area/repo"
+    },
+    {
+      "description": "Metadata/pyproject.toml-related",
+      "name": "area/pyproject"
+    },
+    {
+      "description": "Related to PEP support/compliance",
+      "name": "area/peps"
+    },
+    {
+      "description": "Invalid issue or PR",
+      "name": "status/invalid"
+    },
+    {
+      "description": "Consensus among maintainers required",
+      "name": "status/needs-consensus"
+    },
+    {
+      "description": "Related to CI/CD",
+      "name": "area/ci"
+    },
+    {
+      "description": "Waiting on response from author",
+      "name": "status/waiting-on-response"
+    },
+    {
+      "description": "Requires backport to stable branch",
+      "name": "impact/backport"
+    },
+    {
+      "description": "Meta-issues for governance and the project itself",
+      "name": "area/project"
+    },
+    {
+      "description": "Issue is caused by external project (platform, dep, etc)",
+      "name": "status/external-issue"
+    },
+    {
+      "description": "For Windows-specific issues",
+      "name": "area/windows"
+    },
+    {
+      "description": "Feature request accepted for the roadmap",
+      "name": "status/accepted"
+    },
+    {
+      "description": "Issue is reproduced and confirmed",
+      "name": "status/confirmed"
+    },
+    {
+      "description": "Issue needs a minimal reproduction to be confirmed",
+      "name": "status/needs-reproduction"
+    },
+    {
+      "description": "Needs eyeballs and discussion from regular contributors",
+      "name": "status/needs-attention"
+    },
+    {
+      "description": "Requires a changelog entry",
+      "name": "impact/changelog"
+    },
+    {
+      "description": "Contains or requires documentation changes",
+      "name": "impact/docs"
+    },
+    {
+      "description": "Introduces or relates to a deprecation",
+      "name": "impact/deprecation"
+    },
+    {
+      "description": "Related to `poetry shell`",
+      "name": "area/shell"
+    },
+    {
+      "description": "",
+      "name": "version/1.2.0"
+    },
+    {
+      "description": "",
+      "name": "good first issue"
+    },
+    {
+      "description": "Related to representing and locking dependencies",
+      "name": "area/deps"
+    },
+    {
+      "description": "Related to the authenticator and keyring",
+      "name": "area/auth"
+    },
+    {
+      "description": "Related to support for VCS dependencies (Git and Dulwich)",
+      "name": "area/vcs"
+    },
+    {
+      "description": "Related to the repository uploader",
+      "name": "area/uploader"
+    },
+    {
+      "description": "Releated to package sources/indexes/repositories",
+      "name": "area/sources"
+    },
+    {
+      "description": "",
+      "name": "version/1.2.1"
+    },
+    {
+      "description": "Will not be implemented",
+      "name": "status/wontfix"
+    },
+    {
+      "description": "Related to the distribution and installation of Poetry itself",
+      "name": "area/distribution"
+    },
+    {
+      "description": "",
+      "name": "version/1.2.2"
+    },
+    {
+      "description": "Related to Poetry's own dependencies",
+      "name": "area/project/deps"
+    },
+    {
+      "description": "",
+      "name": "version/1.3.0"
+    },
+    {
+      "description": "",
+      "name": "version/1.3.1"
+    },
+    {
+      "description": "Backport a PR to 1.7 through an automated PR",
+      "name": "backport/1.7"
+    },
+    {
+      "description": "Backport a PR to 1.8 through an automated PR",
+      "name": "backport/1.8"
+    },
+    {
+      "description": "Related to `poetry show`",
+      "name": "area/show"
+    },
+    {
+      "description": "Related to detection of Python installations",
+      "name": "area/python"
+    },
+    {
+      "description": "Related tool.poetry.scripts",
+      "name": "area/scripts"
+    },
+    {
+      "description": "Pull requests that update a dependency file",
+      "name": "dependencies"
+    },
+    {
+      "description": "Pull requests that update Python code",
+      "name": "python"
+    },
+    {
+      "description": "",
+      "name": "area/auth/keyring"
+    }
+  ],
+  "pypa/pip": [
+    {
+      "description": "Dealing with proxies and networking",
+      "name": "C: proxy"
+    },
+    {
+      "description": "Testing and related things",
+      "name": "C: tests"
+    },
+    {
+      "description": "Windows specific",
+      "name": "OS: windows"
+    },
+    {
+      "description": "A confirmed bug or unintended behavior",
+      "name": "type: bug"
+    },
+    {
+      "description": "Improvements to functionality",
+      "name": "type: enhancement"
+    },
+    {
+      "description": "Hold a release until this is resolved",
+      "name": "!release blocker"
+    },
+    {
+      "description": "Is a workaround for a problem",
+      "name": "kind: workaround"
+    },
+    {
+      "description": "Documentation related",
+      "name": "type: docs"
+    },
+    {
+      "description": "Refactoring code",
+      "name": "type: refactor"
+    },
+    {
+      "description": "Handling of packages in user-specific directories",
+      "name": "C: user scheme"
+    },
+    {
+      "description": "Has potential security implications",
+      "name": "type: security"
+    },
+    {
+      "description": "The wheel format and 'pip wheel' command",
+      "name": "C: wheel"
+    },
+    {
+      "description": "PyPy specific",
+      "name": "project: pypy"
+    },
+    {
+      "description": "Information Logging",
+      "name": "C: logging"
+    },
+    {
+      "description": "The logic of upgrading packages",
+      "name": "C: upgrade"
+    },
+    {
+      "description": "Configuration management and loading",
+      "name": "C: configuration"
+    },
+    {
+      "description": "Would be backward incompatible",
+      "name": "kind: backwards incompatible"
+    },
+    {
+      "description": "pip's interaction with version control systems like git, svn and bzr",
+      "name": "C: vcs"
+    },
+    {
+      "description": "Related to setuptools",
+      "name": "project: setuptools"
+    },
+    {
+      "description": "'pip freeze' related",
+      "name": "C: freeze"
+    },
+    {
+      "description": "About choosing which dependencies to install",
+      "name": "C: dependency resolution"
+    },
+    {
+      "description": "About fetching data from PyPI and other sources",
+      "name": "C: download"
+    },
+    {
+      "description": "'pip list' or 'pip show'",
+      "name": "C: list/show"
+    },
+    {
+      "description": "'pip search'",
+      "name": "C: search"
+    },
+    {
+      "description": "Handling and processing unnamed requirements",
+      "name": "C: unnamed reqs"
+    },
+    {
+      "description": "Related to text encoding and likely, UnicodeErrors",
+      "name": "C: encoding"
+    },
+    {
+      "description": "For when someone uses setup_requires",
+      "name": "C: setup_requires"
+    },
+    {
+      "description": "MacOS specific",
+      "name": "OS: macos"
+    },
+    {
+      "description": "Public API stuff",
+      "name": "C: public api"
+    },
+    {
+      "description": "pip install's --target option's behaviour handling",
+      "name": "C: target"
+    },
+    {
+      "description": "Dealing with \"constraints\" (the -c option)",
+      "name": "C: constraint"
+    },
+    {
+      "description": "PRs that died because they weren't updated",
+      "name": "auto-bitrotten"
+    },
+    {
+      "description": "When the cause/effect is related to redistributors",
+      "name": "project: <downstream>"
+    },
+    {
+      "description": "A good item for first time contributors to work on",
+      "name": "good first issue"
+    },
+    {
+      "description": "User Support",
+      "name": "type: support"
+    },
+    {
+      "description": "Does not need a NEWS file entry (eg: trivial changes)",
+      "name": "skip news"
+    },
+    {
+      "description": "PR has conflicts with current master",
+      "name": "needs rebase or merge"
+    },
+    {
+      "description": "Automated checks, CI etc",
+      "name": "C: automation"
+    },
+    {
+      "description": "Can not be done until something else is done",
+      "name": "state: blocked"
+    },
+    {
+      "description": "Related to a vendored dependency",
+      "name": "project: vendored dependency"
+    },
+    {
+      "description": "Linux specific",
+      "name": "OS: linux"
+    },
+    {
+      "description": "Duplicate of an existing issue/PR",
+      "name": "resolution: duplicate"
+    },
+    {
+      "description": "Invalid issue/PR",
+      "name": "resolution: invalid"
+    },
+    {
+      "description": "This needs some more discussion",
+      "name": "state: needs discussion"
+    },
+    {
+      "description": "For situations where pip crashes",
+      "name": "kind: crash"
+    },
+    {
+      "description": "Related to Development and Maintenance Processes",
+      "name": "type: maintenance"
+    },
+    {
+      "description": "Waiting for a response/more information",
+      "name": "S: awaiting response"
+    },
+    {
+      "description": "Dealing with cache and files in it",
+      "name": "C: cache"
+    },
+    {
+      "description": "Further discussion will happen when a PR is made",
+      "name": "resolution: deferred till PR"
+    },
+    {
+      "description": "Feature discussed, PR is needed",
+      "name": "state: awaiting PR"
+    },
+    {
+      "description": "Related to virtualenv",
+      "name": "project: virtualenv"
+    },
+    {
+      "description": "How scripts and entry points are managed",
+      "name": "C: scripts"
+    },
+    {
+      "description": "The logic for uninstallation of packages",
+      "name": "C: uninstall"
+    },
+    {
+      "description": "Request for a new feature",
+      "name": "type: feature request"
+    },
+    {
+      "description": "Handling optional dependencies",
+      "name": "C: extras"
+    },
+    {
+      "description": "Checking dependency graph for consistency",
+      "name": "C: check"
+    },
+    {
+      "description": "Using `requirements.txt`",
+      "name": "C: requirement file"
+    },
+    {
+      "description": "Autocompletion in shells (pip completion)",
+      "name": "C: autocomplete"
+    },
+    {
+      "description": "Jython specific",
+      "name": "project: jython"
+    },
+    {
+      "description": "Need to reproduce issue",
+      "name": "state: needs reproducer"
+    },
+    {
+      "description": "User question",
+      "name": "type: question"
+    },
+    {
+      "description": "Involves some PEP",
+      "name": "PEP implementation"
+    },
+    {
+      "description": "Editable installations",
+      "name": "C: editable"
+    },
+    {
+      "description": "When the resolution is to not do anything",
+      "name": "resolution: no action"
+    },
+    {
+      "description": "For requesting inputs from other members of the community",
+      "name": "help wanted"
+    },
+    {
+      "description": "Should be reported elsewhere",
+      "name": "resolution: wrong project"
+    },
+    {
+      "description": "Affected by PEP 517 processing",
+      "name": "C: PEP 517 impact"
+    },
+    {
+      "description": "",
+      "name": "C: network connectivity"
+    },
+    {
+      "description": "Command line interface related things (optparse, option grouping etc)",
+      "name": "C: cli"
+    },
+    {
+      "description": "PackageFinder and index related code",
+      "name": "C: finder"
+    },
+    {
+      "description": "Related to deprecation / removal.",
+      "name": "type: deprecation"
+    },
+    {
+      "description": "Outdated issues that have been locked by automation",
+      "name": "auto-locked"
+    },
+    {
+      "description": "Python 2 specific",
+      "name": "Python 2 only"
+    },
+    {
+      "description": "The debug command",
+      "name": "C: debug"
+    },
+    {
+      "description": "User experience related",
+      "name": "UX"
+    },
+    {
+      "description": "Stuff related to metadata generation / wheel generation",
+      "name": "C: build logic"
+    },
+    {
+      "description": "Direct URL references (PEP 440, PEP 508, PEP 610)",
+      "name": "C: direct url"
+    },
+    {
+      "description": "Needs a maintainer/triager to take a closer look",
+      "name": "state: needs eyes"
+    },
+    {
+      "description": "Should be agreed as a standard before implementation",
+      "name": "resolution: needs standard"
+    },
+    {
+      "description": "",
+      "name": "resolution: out of scope"
+    },
+    {
+      "description": "Improving error messages",
+      "name": "C: error messages"
+    },
+    {
+      "description": "Temporary label to link tickets to #8516",
+      "name": "UX: functionality research epic"
+    },
+    {
+      "description": "Temporary label to link tickets to #8515",
+      "name": "UX: ecosystem research epic"
+    },
+    {
+      "description": "Related to pip's keyring integration",
+      "name": "C: keyring"
+    },
+    {
+      "description": "Related to what pip prints",
+      "name": "C: output"
+    },
+    {
+      "description": "Issues that have been raised by users during user interviews",
+      "name": "UX: raised in user testing"
+    },
+    {
+      "description": "UX / research work that the pip team would benefit from doing",
+      "name": "UX: future work"
+    },
+    {
+      "description": "The 'pip index' command",
+      "name": "C: index"
+    },
+    {
+      "description": "Determined as not a bug in pip",
+      "name": "resolution: not a bug"
+    },
+    {
+      "description": "pip install --report",
+      "name": "C: install report"
+    },
+    {
+      "description": "The inspect command",
+      "name": "C: inspect"
+    },
+    {
+      "description": "Commands take too long to run",
+      "name": "type: performance"
+    },
+    {
+      "description": "Behaviour is not ideal, but it's a well-known issue that we cannot resolve",
+      "name": "resolution: known limitation"
+    },
+    {
+      "description": "Involves the setup.py install command directly",
+      "name": "C: setup.py install"
+    },
+    {
+      "description": "",
+      "name": "bot:chronographer:provided"
+    },
+    {
+      "description": "Pull requests that update GitHub Actions code",
+      "name": "github_actions"
+    },
+    {
+      "description": "Pull requests that update Python code",
+      "name": "python"
+    },
+    {
+      "description": "Pull requests that update a dependency file",
+      "name": "dependencies"
+    },
+    {
+      "description": "",
+      "name": "C: build isolation"
+    },
+    {
+      "description": "",
+      "name": "C: lockfile"
+    },
+    {
+      "description": "Good idea, but needs a new champion as the PR author is busy or unreachable.",
+      "name": "state: up for grabs (PR)"
+    },
+    {
+      "description": "",
+      "name": "C: dependency groups"
+    },
+    {
+      "description": "The issue or PR violates our AI policy or is otherwise unacceptably low quality.",
+      "name": "resolution: AI policy"
+    },
+    {
+      "description": "Silence the PR template check in CI",
+      "name": "skip PR template check"
+    },
+    {
+      "description": "",
+      "name": "C: find-links"
+    }
+  ],
+  "psf/black": [
+    {
+      "description": "Good for newcomers",
+      "name": "good first issue"
+    },
+    {
+      "description": "Extra attention is needed",
+      "name": "help wanted"
+    },
+    {
+      "description": "This issue or pull request already exists",
+      "name": "R: duplicate"
+    },
+    {
+      "description": "This issue / pull request doesn't seem right",
+      "name": "R: invalid"
+    },
+    {
+      "description": "This will not be worked on",
+      "name": "R: rejected"
+    },
+    {
+      "description": "Something isn't working",
+      "name": "T: bug"
+    },
+    {
+      "description": "New feature or request",
+      "name": "T: enhancement"
+    },
+    {
+      "description": "OP looking for assistance or answers to a question",
+      "name": "T: user support"
+    },
+    {
+      "description": "Black destroyed a valid Python file",
+      "name": "C: invalid code"
+    },
+    {
+      "description": "Formatting changed on the second pass",
+      "name": "C: unstable formatting"
+    },
+    {
+      "description": "What do we want Blackened code to look like?",
+      "name": "T: style"
+    },
+    {
+      "description": "The syntactic kind. Not in the language grammar, always on our minds. Best bugs.",
+      "name": "F: comments"
+    },
+    {
+      "description": "Improvements to the docs (e.g. new topic, correction, etc)",
+      "name": "T: documentation"
+    },
+    {
+      "description": "This is deliberate behavior of Black.",
+      "name": "R: not a bug"
+    },
+    {
+      "description": "Wasting vertical space efficiently.",
+      "name": "F: empty lines"
+    },
+    {
+      "description": "Too many parentheses, not enough parentheses, and so on.",
+      "name": "F: parentheses"
+    },
+    {
+      "description": "Full of magic",
+      "name": "F: trailing comma"
+    },
+    {
+      "description": "Black is too slow. Or too fast.",
+      "name": "C: performance"
+    },
+    {
+      "description": "Editor plugins and other integrations",
+      "name": "C: integrations"
+    },
+    {
+      "description": "Installation and packaging of Black",
+      "name": "C: packaging"
+    },
+    {
+      "description": "CLI and configuration",
+      "name": "C: configuration"
+    },
+    {
+      "description": "Fixing this would require Black to understand symmetry.",
+      "name": "F: symmetry"
+    },
+    {
+      "description": "",
+      "name": "C: dependencies"
+    },
+    {
+      "description": "Vim plugin",
+      "name": "C: vim"
+    },
+    {
+      "description": "Refactoring and removing dust :)",
+      "name": "C: cleanup"
+    },
+    {
+      "description": "Black is crashing",
+      "name": "C: crash"
+    },
+    {
+      "description": "Pull requests that don't need a changelog entry.",
+      "name": "ci: skip news"
+    },
+    {
+      "description": "Related to project maintenance, e.g. CI, testing, policy changes, releases",
+      "name": "C: maintenance"
+    },
+    {
+      "description": "Needs a functional reproduction",
+      "name": "S: needs repro"
+    },
+    {
+      "description": "The changes in this design / enhancement issue have been accepted and can be implemented",
+      "name": "S: accepted"
+    },
+    {
+      "description": "Waiting for futher information from OP",
+      "name": "S: awaiting response"
+    },
+    {
+      "description": "Related to file collection (e.g. gitignore & cache) or file discovery and all of its configuration.",
+      "name": "C: file collection"
+    },
+    {
+      "description": "Related to our handling of strings",
+      "name": "F: strings"
+    },
+    {
+      "description": "fmt: skip implementation",
+      "name": "F: fmtskip"
+    },
+    {
+      "description": "fmt: off implementation",
+      "name": "F: fmtoff"
+    },
+    {
+      "description": "How we parse code. Or fail to parse it.",
+      "name": "C: parser"
+    },
+    {
+      "description": "One day Black will have an API ...",
+      "name": "C: api"
+    },
+    {
+      "description": "Black makes our lines too long",
+      "name": "F: linetoolong"
+    },
+    {
+      "description": "How should we split up lines?",
+      "name": "F: linebreak"
+    },
+    {
+      "description": "Needs further hashing out before ready for implementation (on desirability, feasibility, etc.)",
+      "name": "S: needs discussion"
+    },
+    {
+      "description": "Resolved or not relevant anymore.",
+      "name": "R: outdated"
+    },
+    {
+      "description": "",
+      "name": "hacktoberfest-accepted"
+    },
+    {
+      "description": "Related to --target-version, e.g. autodetection",
+      "name": "C: target version"
+    },
+    {
+      "description": "(PR only) Available for anyone to work on as the PR author is busy or unreachable.",
+      "name": "S: up for grabs"
+    },
+    {
+      "description": "A decision or another issue needs to be made/resolved before this can be worked on (more).",
+      "name": "S: blocked"
+    },
+    {
+      "description": "How we format docstrings",
+      "name": "F: docstrings"
+    },
+    {
+      "description": "Jupyter Notebooks, any color you like",
+      "name": "C: jupyter"
+    },
+    {
+      "description": "Issues with the preview and unstable style. Add the name of the responsible feature in the title.",
+      "name": "C: preview style"
+    },
+    {
+      "description": "",
+      "name": "good second issue"
+    },
+    {
+      "description": "",
+      "name": "spam / ai"
+    },
+    {
+      "description": "",
+      "name": "ci: build all wheels"
+    },
+    {
+      "description": "",
+      "name": "ci: fuzz error"
+    }
+  ],
+  "pydantic/pydantic": [
+    {
+      "description": "Bug related to Pydantic V1.X",
+      "name": "bug V1"
+    },
+    {
+      "description": "",
+      "name": "duplicate"
+    },
+    {
+      "description": "",
+      "name": "feature request"
+    },
+    {
+      "description": "",
+      "name": "question"
+    },
+    {
+      "description": "",
+      "name": "documentation"
+    },
+    {
+      "description": "Suggested alteration to Pydantic, not a new feature nor a bug",
+      "name": "change"
+    },
+    {
+      "description": "high level, conceptual",
+      "name": "meta"
+    },
+    {
+      "description": "",
+      "name": "feedback wanted"
+    },
+    {
+      "description": "Related to JSON Schema",
+      "name": "topic-json schema"
+    },
+    {
+      "description": "",
+      "name": "topic-performance"
+    },
+    {
+      "description": "Deferred until future release or until something else gets done",
+      "name": "deferred"
+    },
+    {
+      "description": "How Pydantic serializes data, often related to `model_dump`, etc.",
+      "name": "topic-serialization"
+    },
+    {
+      "description": "Security issues",
+      "name": "security"
+    },
+    {
+      "description": "",
+      "name": "ready for review"
+    },
+    {
+      "description": "awaiting changes from the PR author",
+      "name": "awaiting author revision"
+    },
+    {
+      "description": "Bug related to Pydantic V2",
+      "name": "bug V2"
+    },
+    {
+      "description": "Related to the Hypothesis testing library",
+      "name": "topic-hypothesis"
+    },
+    {
+      "description": "Related to type checking",
+      "name": "topic-type checking"
+    },
+    {
+      "description": "Addressing this issue does not require a breaking change",
+      "name": "non-breaking-change"
+    },
+    {
+      "description": "Omit this PR from the release notes.",
+      "name": "relnotes-ignore"
+    },
+    {
+      "description": "Related to generics",
+      "name": "topic-generics"
+    },
+    {
+      "description": "Used for performance improvements.",
+      "name": "relnotes-performance"
+    },
+    {
+      "description": "Used for bugfixes.",
+      "name": "relnotes-fix"
+    },
+    {
+      "description": "Used for dependency changes.",
+      "name": "relnotes-packaging"
+    },
+    {
+      "description": "",
+      "name": "relnotes-feature"
+    },
+    {
+      "description": "Used for changes to existing functionality which don't have a better categorization.",
+      "name": "relnotes-change"
+    },
+    {
+      "description": "awaiting response from issue opener",
+      "name": "awaiting author response"
+    },
+    {
+      "description": "Under consideration for V3",
+      "name": "v3"
+    },
+    {
+      "description": "Related to URL types",
+      "name": "topic-urls"
+    },
+    {
+      "description": "Related to how Pydantic validates data against provided types",
+      "name": "topic-validation"
+    },
+    {
+      "description": "",
+      "name": "tests"
+    },
+    {
+      "description": "modification of internal structures / patterns",
+      "name": "refactor"
+    },
+    {
+      "description": "Related to PEP 747 support",
+      "name": "topic-pep747"
+    },
+    {
+      "description": "Pull requests that update a dependency file",
+      "name": "dependencies"
+    },
+    {
+      "description": "Add this label on a PR to trigger 3rd party tests",
+      "name": "third-party-tests"
+    },
+    {
+      "description": "Related to type assignability support (involves type variable bounds, etc)",
+      "name": "topic-type assignability"
+    },
+    {
+      "description": "Related to the mypy plugin",
+      "name": "topic-mypy plugin"
+    },
+    {
+      "description": "Pull requests that update GitHub Actions code",
+      "name": "github_actions"
+    },
+    {
+      "description": "",
+      "name": "topic-annotations"
+    },
+    {
+      "description": "Related to (custom/arbitrary) types support",
+      "name": "topic-types support"
+    },
+    {
+      "description": "Related to unset fields",
+      "name": "topic-unset"
+    },
+    {
+      "description": "Related to discriminated unions",
+      "name": "topic-discriminated unions"
+    },
+    {
+      "description": "This PR needs to be documented in the release notes blog post",
+      "name": "needs-blogpost-entry"
+    },
+    {
+      "description": "Related to PEP 728 support",
+      "name": "topic-pep728"
+    },
+    {
+      "description": "Related to model/field validators/serializers",
+      "name": "topic-validators-serializers"
+    },
+    {
+      "description": "Related to (non-discriminated) unions",
+      "name": "topic-unions"
+    },
+    {
+      "description": "Related to the `@cached_property` decorator support",
+      "name": "topic-cached property"
+    },
+    {
+      "description": "Related to the `create_model()` factory function",
+      "name": "topic-create-model"
+    },
+    {
+      "description": "Related to enums",
+      "name": "topic-enums"
+    },
+    {
+      "description": "Pull requests that update rust code",
+      "name": "rust"
+    },
+    {
+      "description": "Triggers CI to do a full build",
+      "name": "full build"
+    },
+    {
+      "description": "Pull requests that update python:uv code",
+      "name": "python:uv"
+    },
+    {
+      "description": "Related to dataclasses",
+      "name": "topic-dataclasses"
+    },
+    {
+      "description": "Related to the NamedTuple type",
+      "name": "topic-namedtuple"
+    },
+    {
+      "description": "Skip the PR assignment check, so the PR stays open",
+      "name": "skip-assignment-check"
+    },
+    {
+      "description": "Needs backport to 2.14",
+      "name": "backport-2.14"
+    },
+    {
+      "description": "Related to the `Iterable` type",
+      "name": "topic-iterable"
+    },
+    {
+      "description": "",
+      "name": "coderabbit"
+    },
+    {
+      "description": "Pull requests that update pre_commit code",
+      "name": "pre_commit"
+    },
+    {
+      "description": "Pull requests that update javascript code",
+      "name": "javascript"
+    }
+  ]
+}

@@ -29,24 +29,25 @@ def clean_issues(repo, issues):
         )
     return kept
 
-dev = []
-test = []
-for repo in REPOS:
-    issues = fetch_closed_issues(repo, 300)
-    kept = clean_issues(repo, issues)
-    kept.sort(key=lambda issue: issue["created_at"])
-    print(f"Repo Name: {repo}, {len(issues)} fetched, {len(kept)} Kept")
-    cut = int(len(kept) * DEV_SHARE)
-    dev.extend(kept[:cut])
-    test.extend(kept[cut:])
+if __name__ == "__main__":
+    dev = []
+    test = []
+    for repo in REPOS:
+        issues = fetch_closed_issues(repo, 300)
+        kept = clean_issues(repo, issues)
+        kept.sort(key=lambda issue: issue["created_at"])
+        print(f"Repo Name: {repo}, {len(issues)} fetched, {len(kept)} Kept")
+        cut = int(len(kept) * DEV_SHARE)
+        dev.extend(kept[:cut])
+        test.extend(kept[cut:])
 
-os.makedirs("eval/data", exist_ok=True)
-with open("eval/data/dev.json", "w") as f:
-    json.dump(dev, f, indent=2)
+    os.makedirs("eval/data", exist_ok=True)
+    with open("eval/data/dev.json", "w") as f:
+        json.dump(dev, f, indent=2)
 
-os.makedirs("eval/data", exist_ok=True)
-with open("eval/data/test.json", "w") as f:
-    json.dump(test, f, indent=2)
+    os.makedirs("eval/data", exist_ok=True)
+    with open("eval/data/test.json", "w") as f:
+        json.dump(test, f, indent=2)
 
 
 
