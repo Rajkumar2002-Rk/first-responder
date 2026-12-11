@@ -24,7 +24,7 @@ I'm building it so that when someone opens an issue, it suggests labels from tha
 ## How it works
 
 ```mermaid
-flowchart LR
+flowchart TD
     A["New issue on GitHub"] -->|"signed webhook"| B{"Signature valid?"}
     B -- no --> X["403, rejected"]
     B -- yes --> C{"issues + opened?"}
