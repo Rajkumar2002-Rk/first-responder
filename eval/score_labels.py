@@ -2,8 +2,8 @@ from labeller import suggest_labels
 import json, os
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "exp 1: pick exactly one label by default"
-SAMPLE_PER_REPO = 5
+RUN_NOTE = "exp 1 (champion) at n=80"
+SAMPLE_PER_REPO = 20
 
 def compare(predicted, golds):
     right = []
