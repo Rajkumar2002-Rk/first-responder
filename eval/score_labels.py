@@ -1,0 +1,53 @@
+from labeller import suggest_labels
+import json
+SAMPLE_PER_REPO = 5
+
+def compare(predicted, golds):
+    right = []
+    wrong = []
+    missed = []
+    for label in predicted:
+        if label in golds:
+            right.append(label)
+        else:
+            if label not in golds:
+                wrong.append(label)
+    for gold in golds:
+        if gold not in predicted:
+            missed.append(gold)
+
+    return {
+        "right": right,
+        "wrong":wrong,
+        "missed":missed
+    }
+
+if __name__ == "__main__":
+    with open("eval/data/dev.json") as f:
+        dev = json.load(f)
+    
+    with open("eval/data/labels.json") as f:
+        menus = json.load(f)
+
+    sample =[]
+    for repo in menus:
+        repo_issues = [issue for issue in dev if issue["repo"] == repo]
+        sample.extend(repo_issues[:SAMPLE_PER_REPO])
+
+    total_right, total_wrong, total_missed = 0,0,0 
+    total_input_tokens, total_output_tokens = 0,0
+
+    for issue in sample:
+       result = suggest_labels(issue,menus[issue["repo"]])
+       comprasion = compare(result["labels"], issue["labels"])
+       total_right = total_right + len(comprasion["right"])
+       total_wrong = total_wrong + len(comprasion["wrong"])
+       total_missed = total_missed + len(comprasion["missed"])
+       total_input_tokens = total_input_tokens + result["input_tokens"]
+       total_output_tokens = total_output_tokens + result["output_tokens"]
+       print(f"Repo Name: {issue["repo"]} | Issue Number: {issue["number"]} | bot labels: {result["labels"]} | maintainer labels: {issue["labels"]} | right: {len(comprasion["right"])} | wrong: {len(comprasion["wrong"])} | missed: {len(comprasion["missed"])}")
+
+    precision = total_right / (total_right + total_wrong)
+    recall = total_right / (total_right + total_missed)
+    total_cost = (total_input_tokens * 0.10 / 1_000_000) + (total_output_tokens * 0.50 / 1_000_000)
+    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {precision:.0%} | recall: {recall:.0%} | Total cost: {total_cost:.4f}")
