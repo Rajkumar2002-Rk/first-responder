@@ -34,7 +34,7 @@ flowchart TD
     E -- "fails" --> R["retry after 2 s, then 4 s"]
     R --> E
     E --> F["AI labeller<br/>Claude Haiku 5.5"]
-    G["redeliver.py"] -.->|"asks GitHub to resend lost events"| A
+    A -.- G["redeliver.py<br/>asks GitHub to resend lost events"]
 ```
 
 | File | Job |
