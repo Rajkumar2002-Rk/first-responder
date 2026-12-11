@@ -3,3 +3,4 @@ __pycache__/
 .env
 *.pem
 *.db
+.DS_Store

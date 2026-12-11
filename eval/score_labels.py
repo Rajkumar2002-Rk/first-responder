@@ -1,5 +1,8 @@
 from labeller import suggest_labels
-import json
+import json, os
+from datetime import datetime
+run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
+RUN_NOTE = "exp 1: pick exactly one label by default"
 SAMPLE_PER_REPO = 5
 
 def compare(predicted, golds):
@@ -51,3 +54,9 @@ if __name__ == "__main__":
     recall = total_right / (total_right + total_missed)
     total_cost = (total_input_tokens * 0.10 / 1_000_000) + (total_output_tokens * 0.50 / 1_000_000)
     print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {precision:.0%} | recall: {recall:.0%} | Total cost: {total_cost:.4f}")
+
+    line = f"{run_time} | {RUN_NOTE} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {precision:.0%} | recall: {recall:.0%} | Cost: ${total_cost:.4f} "
+    os.makedirs("eval/results", exist_ok=True)
+    with open("eval/results/runs.txt", "a") as f:
+        f.write(line + "\n")
+
