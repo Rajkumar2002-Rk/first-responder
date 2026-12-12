@@ -19,7 +19,7 @@
 I'm building it so that when someone opens an issue, it suggests labels from that repo's own label list, checks for missing details, looks for likely duplicates, and posts one helpful comment.
 
 > [!NOTE]
-> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller works and has a measured baseline, which I'm improving now. It doesn't post comments yet, and it isn't deployed.
+> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller picks an issue's type label (bug, feature request, question) with 83% precision on practice issues. Area labels come next. It doesn't post comments yet, and it isn't deployed.
 
 ## How it works
 
@@ -61,15 +61,32 @@ I tested each of these with real GitHub events, not only fakes:
 
 `labeller.py` sends one issue plus the repo's label menu (names and descriptions) to Claude Haiku 5.5. The answer is structured output whose allowed values are built from that repo's labels, so the model can't invent one. The system prompt treats issue text as untrusted data, never as instructions.
 
-### Baseline
+### Where it stands
 
-20 practice issues, 5 from each repo:
+I measure everything on 80 practice issues (20 per repo) with Claude Haiku 5.5, at about $0.05 a run:
 
-| Precision | Recall | Cost |
-|:---:|:---:|:---:|
-| **35%** | **58%** | $0.011 for 20 issues |
+| What the bot is asked to do | Precision | Recall |
+|---|:---:|:---:|
+| **Type label** (bug, feature request, question, docs) | **83%** | **79%** |
+| Other labels (area, component, status) | 21% | 18% |
 
-When the bot picks a label, it's right about a third of the time, so it isn't ready to touch anyone's repo yet. The per-issue results show why: it usually gets the main label right, then adds extras the maintainer didn't use (2.2 labels per issue, against the maintainers' 1.3). Fixing that is my first experiment: I'll change one thing, re-run the same 20 issues, and compare.
+When it says "this is a bug" or "this is a feature request", it's right about 5 times in 6. Other labels aren't solved yet. The current prompt doesn't even ask for them, so that row is the starting point for the next step, not a result.
+
+**How I got here: one change at a time, every run logged** in [`eval/results/runs.txt`](eval/results/runs.txt):
+
+| Version | n | Precision | Recall | What I learned |
+|---|:---:|:---:|:---:|---|
+| Baseline: "usually pick 1 to 2 labels" | 20 | 35% | 58% | It got the main label right, then added extras (2.2 labels per issue, maintainers use 1.3) |
+| Exp 1: one label by default | 80 | 48% | 55% | Fewer extras, but counting the misses showed it dropped the **type** label (`T: bug` missed 15 times) and picked a component like `C: crash` instead |
+| Exp 2: type label first, then at most one more | 80 | 46% | 72% | The type label came back, but the extra label was usually wrong |
+| **Exp 3: the type label only** (current) | 80 | 68% | 62% | The split above: type labels are good, everything else isn't |
+
+Two runs of the same version at n=80 differ by about 1 point, so the jumps above are real. At n=20 the noise was about 3 points, which is why I moved to 80.
+
+**Honest notes:**
+- The type labels are partly easy, and I don't want to hide that. These repos' issue templates add some of them automatically (`kind/bug`, `T: bug`, `bug V2`), and the template's headings end up in the issue text. That's why I report type labels separately instead of one blended number.
+- A prompt is a request, not a guarantee. Exp 3 asks for exactly one label, yet the bot still added 24 other labels on 80 issues, and 19 of them were wrong. Enforcing one label in code is my next fix.
+- I tuned the prompt on the practice set. I haven't touched the held-back test set, and the final score will come from it.
 
 ### The evaluation data
 
@@ -79,7 +96,7 @@ Everything lives in `eval/`:
 - **`fetch_labels.py`** saves each repo's label menu (snapshot 10 Dec 2026). **`check_menus.py`** confirms every answer label is on its menu, and I made sure it catches a planted fake label.
 - **`score_labels.py`** counts each issue's right, wrong and missed labels, then reports precision, recall and cost.
 
-**A finding about the data:** these repos' issue templates add some labels by themselves, for example `kind/bug`, `T: bug` and `bug V2`. Those show which template the reporter picked, not a maintainer's decision, so I'll score them separately from the labels maintainers add by hand.
+- **`score_labels.py`** also sorts every label into **type** or **other** for each repo (by prefix: `kind/`, `type:`, `T:`, plus a short list for pydantic) and scores the two groups separately.
 
 The issue text in `eval/data/` is a snapshot of public GitHub issues from the four repos above, kept only to evaluate the labeller.
 
@@ -90,7 +107,9 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] Redelivery of lost events
 - [x] Evaluation data and label menus, frozen as snapshots
 - [x] Labeller and scorer, baseline measured
-- [ ] Raise precision, one measured change at a time
+- [x] First round of experiments: type labels at 83% precision, every run logged
+- [ ] Enforce one type label in code, not only in the prompt
+- [ ] Area and component labels as a separate step, with examples from each repo's past issues
 - [ ] Missing-details check (version, full error, steps to reproduce)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
 - [ ] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice
@@ -103,7 +122,7 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - There's one worker only, because the crash recovery depends on it.
 - `redeliver.py` reads the newest 100 deliveries, and I run it by hand for now.
 - I develop through smee.io, and it isn't deployed yet.
-- The baseline covers only 20 issues, so it's a starting point, not a verdict.
+- The numbers come from 80 practice issues. They're good for comparing versions, but they're not the final score yet.
 
 <details>
 <summary><b>Run it locally</b></summary>
