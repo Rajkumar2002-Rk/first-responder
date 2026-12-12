@@ -4,3 +4,4 @@
 2026-12-11 14:02 | exp 1 (champion) at n=80 | n: 80 | right: 56 | wrong: 59 |  missed: 48 | precision: 49% | recall: 54% | Cost: $0.0506 
 2026-12-11 14:11 | exp 2: type label first, then at most one more | n: 80 | right: 75 | wrong: 89 |  missed: 29 | precision: 46% | recall: 72% | Cost: $0.0503 
 2026-12-11 16:46 | exp 3: type label only | n: 80 | right: 62 | wrong: 33 |  missed: 42 | precision: 65% | recall: 60% | Cost: $0.0507 
+2026-12-11 18:24 | exp 3: type only, split scoring | n: 80 | right: 65 | wrong: 31 |  missed: 39 | precision: 68% | recall: 62% | Cost: $0.0508 | type P 83% R 79% | other P 21% R 18% 
