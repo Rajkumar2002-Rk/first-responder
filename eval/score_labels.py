@@ -1,23 +1,11 @@
-from labeller import suggest_labels
+from labeller import suggest_labels, is_type_label  
 import json, os
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "exp 3: type only, split scoring"
+RUN_NOTE = "exp 4: schema forces exactly one type label"
 SAMPLE_PER_REPO = 20
 
-TYPE_LABELS = {
-    "python-poetry/poetry": "kind/",
-    "pypa/pip": "type:",
-    "psf/black": "T:",
-    "pydantic/pydantic": ["bug V1", "bug V2", "feature request", "question", "documentation", "change"],
-}
-
-def is_type_label(repo, label):
-    rule = TYPE_LABELS[repo]
-    if repo == "pydantic/pydantic":
-        return label in rule
-    return label.startswith(rule)
 
 def ratio(part, whole):
     if whole == 0:
