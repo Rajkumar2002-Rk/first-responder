@@ -3,14 +3,19 @@ import json, os
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "exp 4: schema forces exactly one type label"
+RUN_NOTE = "exp 4 repeat: n/a display"
 SAMPLE_PER_REPO = 20
 
 
 def ratio(part, whole):
     if whole == 0:
-        return 0
+        return None
     return part / whole
+
+def pct(value):
+    if value is None:
+        return "n/a"
+    return f"{value:.0%}"
 
 def compare(predicted, golds):
     right = []
@@ -78,16 +83,16 @@ if __name__ == "__main__":
     other_precision = ratio(totals["other_right"], totals["other_right"] + totals["other_wrong"])
     other_recall = ratio(totals["other_right"], totals["other_right"] + totals["other_missed"])
 
-    print(f"TYPE  | right {totals['type_right']} | wrong {totals['type_wrong']} | missed {totals['type_missed']} | P {type_precision:.0%} | R {type_recall:.0%}")
+    print(f"TYPE  | right {totals['type_right']} | wrong {totals['type_wrong']} | missed {totals['type_missed']} | P {pct(type_precision)} | R {pct(type_recall)}")
 
-    print(f"OTHER | right {totals['other_right']} | wrong {totals['other_wrong']} | missed {totals['other_missed']} | P {other_precision:.0%} | R {other_recall:.0%}")
+    print(f"OTHER | right {totals['other_right']} | wrong {totals['other_wrong']} | missed {totals['other_missed']} | P {pct(other_precision)} | R {pct(other_recall)}")
 
     total_cost = (total_input_tokens * 0.10 / 1_000_000) + (total_output_tokens * 0.50 / 1_000_000)
-    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {precision:.0%} | recall: {recall:.0%} | Total cost: {total_cost:.4f}")
+    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f}")
 
     print(f"10 Most common wrong labels: {Counter(all_wrong).most_common(10)}\n10 Most common missed labels: {Counter(all_missed).most_common(10)}")
 
-    line = f"{run_time} | {RUN_NOTE} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {precision:.0%} | recall: {recall:.0%} | Cost: ${total_cost:.4f} | type P {type_precision:.0%} R {type_recall:.0%} | other P {other_precision:.0%} R {other_recall:.0%} "
+    line = f"{run_time} | {RUN_NOTE} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} "
 
     os.makedirs("eval/results", exist_ok=True)
     with open("eval/results/runs.txt", "a") as f:

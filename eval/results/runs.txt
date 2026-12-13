@@ -6,3 +6,4 @@
 2026-12-11 16:46 | exp 3: type label only | n: 80 | right: 62 | wrong: 33 |  missed: 42 | precision: 65% | recall: 60% | Cost: $0.0507 
 2026-12-11 18:24 | exp 3: type only, split scoring | n: 80 | right: 65 | wrong: 31 |  missed: 39 | precision: 68% | recall: 62% | Cost: $0.0508 | type P 83% R 79% | other P 21% R 18% 
 2026-12-12 23:41 | exp 4: schema forces exactly one type label | n: 80 | right: 63 | wrong: 17 |  missed: 41 | precision: 79% | recall: 61% | Cost: $0.0443 | type P 79% R 83% | other P 0% R 0% 
+2026-12-13 00:02 | exp 4 repeat: n/a display | n: 80 | right: 62 | wrong: 18 |  missed: 42 | precision: 78% | recall: 60% | Cost: $0.0444 | type P 78% R 82% | other P n/a R 0% 
