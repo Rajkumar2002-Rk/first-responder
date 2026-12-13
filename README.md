@@ -19,7 +19,7 @@
 I'm building it so that when someone opens an issue, it suggests labels from that repo's own label list, checks for missing details, looks for likely duplicates, and posts one helpful comment.
 
 > [!NOTE]
-> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller picks an issue's type label (bug, feature request, question) with 83% precision on practice issues. Area labels come next. It doesn't post comments yet, and it isn't deployed.
+> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller picks exactly one type label per issue (bug, feature request, question), enforced by the output schema, and it's right 78 to 79% of the time on practice issues. Area labels come next. It doesn't post comments yet, and it isn't deployed.
 
 ## How it works
 
@@ -59,7 +59,7 @@ I tested each of these with real GitHub events, not only fakes:
 
 ## The labeller, and how I measure it
 
-`labeller.py` sends one issue plus the repo's label menu (names and descriptions) to Claude Haiku 5.5. The answer is structured output whose allowed values are built from that repo's labels, so the model can't invent one. The system prompt treats issue text as untrusted data, never as instructions.
+`labeller.py` sends one issue plus the repo's label menu (names and descriptions) to Claude Haiku 5.5. The answer is structured output with one required label, and the only allowed values are that repo's type labels. So the model can't invent a label, skip it, or add a second one. The system prompt treats issue text as untrusted data, never as instructions.
 
 ### Where it stands
 
@@ -67,10 +67,10 @@ I measure everything on 80 practice issues (20 per repo) with Claude Haiku 5.5, 
 
 | What the bot is asked to do | Precision | Recall |
 |---|:---:|:---:|
-| **Type label** (bug, feature request, question, docs) | **83%** | **79%** |
-| Other labels (area, component, status) | 21% | 18% |
+| **Type label** (bug, feature request, question, docs) | **78 to 79%** | **82 to 83%** |
+| Other labels (area, component, status) | n/a | 0% |
 
-When it says "this is a bug" or "this is a feature request", it's right about 5 times in 6. Other labels aren't solved yet. The current prompt doesn't even ask for them, so that row is the starting point for the next step, not a result.
+When it says "this is a bug" or "this is a feature request", it's right about 4 times in 5. Other labels aren't attempted yet: the schema only allows type labels, so the bot adds none (precision n/a, nothing to measure) and finds none of the 28 the maintainers added (recall 0%). That row is the starting point for the next step, not a result.
 
 **How I got here: one change at a time, every run logged** in [`eval/results/runs.txt`](eval/results/runs.txt):
 
@@ -79,13 +79,15 @@ When it says "this is a bug" or "this is a feature request", it's right about 5 
 | Baseline: "usually pick 1 to 2 labels" | 20 | 35% | 58% | It got the main label right, then added extras (2.2 labels per issue, maintainers use 1.3) |
 | Exp 1: one label by default | 80 | 48% | 55% | Fewer extras, but counting the misses showed it dropped the **type** label (`T: bug` missed 15 times) and picked a component like `C: crash` instead |
 | Exp 2: type label first, then at most one more | 80 | 46% | 72% | The type label came back, but the extra label was usually wrong |
-| **Exp 3: the type label only** (current) | 80 | 68% | 62% | The split above: type labels are good, everything else isn't |
+| Exp 3: the type label only | 80 | 68% | 62% | Type labels were good (83% precision), everything else wasn't |
+| **Exp 4: the schema forces exactly one type label** (current) | 80 | 79% | 61% | 80 issues got exactly 80 type labels (exp 3: 72). The wrong extras are gone, so precision rose 11 points with recall unchanged |
 
-Repeat runs of the same version at n=80 differ by 1 to 3 points (exp 1: 48% and 49%, exp 3: 65% and 68%), so any gap under about 3 points is noise. That makes the jump from exp 1 to exp 3 real, but exp 2's 2-point drop in precision is not. I moved from 20 issues to 80 because the only n=20 run of exp 1 said 39% precision, while both n=80 runs said 48 to 49%.
+Repeat runs of the same version at n=80 differ by 1 to 3 points (exp 1: 48% and 49%, exp 3: 65% and 68%, exp 4: 79% and 78%), so any gap under about 3 points is noise. That makes the jumps from exp 1 to exp 3 and from exp 3 to exp 4 real, but exp 2's 2-point drop in precision is not. I moved from 20 issues to 80 because the only n=20 run of exp 1 said 39% precision, while both n=80 runs said 48 to 49%.
 
 **Honest notes:**
 - The type labels are partly easy, and I don't want to hide that. These repos' issue templates add some of them automatically (`kind/bug`, `T: bug`, `bug V2`), and the template's headings end up in the issue text. That's why I report type labels separately instead of one blended number.
-- A prompt is a request, not a guarantee. Exp 3 asks for exactly one label, yet the bot still added 24 other labels on 80 issues, and 19 of them were wrong. Enforcing one label in code is my next fix.
+- A prompt is a request, not a guarantee. Exp 3 asked for exactly one label, yet the bot still added 24 other labels on 80 issues, and 19 of them were wrong. Exp 4 moved the rule into the output schema (one string field, type labels only), and now 80 issues get exactly 80 type labels.
+- The guarantee has a cost. 4 of the 80 issues have no type label from the maintainers, but the schema forces one, so those 4 are always wrong. Some type labels are also near-synonyms: on poetry #10050 the maintainers chose `kind/feature` and the bot chose `kind/enhancement`.
 - I tuned the prompt on the practice set. I haven't touched the held-back test set, and the final score will come from it.
 
 ### The evaluation data
@@ -108,7 +110,7 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] Evaluation data and label menus, frozen as snapshots
 - [x] Labeller and scorer, baseline measured
 - [x] First round of experiments: type labels at 83% precision, every run logged
-- [ ] Enforce one type label in code, not only in the prompt
+- [x] Enforce one type label in code, not only in the prompt (exp 4: precision 68% to 79%)
 - [ ] Area and component labels as a separate step, with examples from each repo's past issues
 - [ ] Missing-details check (version, full error, steps to reproduce)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
