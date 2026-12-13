@@ -81,7 +81,7 @@ When it says "this is a bug" or "this is a feature request", it's right about 5 
 | Exp 2: type label first, then at most one more | 80 | 46% | 72% | The type label came back, but the extra label was usually wrong |
 | **Exp 3: the type label only** (current) | 80 | 68% | 62% | The split above: type labels are good, everything else isn't |
 
-Two runs of the same version at n=80 differ by about 1 point, so the jumps above are real. At n=20 the noise was about 3 points, which is why I moved to 80.
+Repeat runs of the same version at n=80 differ by 1 to 3 points (exp 1: 48% and 49%, exp 3: 65% and 68%), so any gap under about 3 points is noise. That makes the jump from exp 1 to exp 3 real, but exp 2's 2-point drop in precision is not. I moved from 20 issues to 80 because the only n=20 run of exp 1 said 39% precision, while both n=80 runs said 48 to 49%.
 
 **Honest notes:**
 - The type labels are partly easy, and I don't want to hide that. These repos' issue templates add some of them automatically (`kind/bug`, `T: bug`, `bug V2`), and the template's headings end up in the issue text. That's why I report type labels separately instead of one blended number.

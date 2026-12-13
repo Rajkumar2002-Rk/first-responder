@@ -83,8 +83,8 @@ if __name__ == "__main__":
        total_output_tokens = total_output_tokens + result["output_tokens"]
        print(f"Repo Name: {issue["repo"]} | Issue Number: {issue["number"]} | bot labels: {result["labels"]} | maintainer labels: {issue["labels"]} | right: {len(comprasion["right"])} | wrong: {len(comprasion["wrong"])} | missed: {len(comprasion["missed"])}")
 
-    precision = total_right / (total_right + total_wrong)
-    recall = total_right / (total_right + total_missed)
+    precision = ratio(total_right, total_right + total_wrong)
+    recall = ratio(total_right , total_right + total_missed)
     type_precision = ratio(totals["type_right"], totals["type_right"] + totals["type_wrong"])
     type_recall = ratio(totals["type_right"], totals["type_right"] + totals["type_missed"])
     other_precision = ratio(totals["other_right"], totals["other_right"] + totals["other_wrong"])
