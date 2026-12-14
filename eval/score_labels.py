@@ -3,7 +3,7 @@ import json, os, time
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "model test: gpt-6-luna (exp 4 setup) effort low"
+RUN_NOTE = "forced failure test (ollama off)"
 SAMPLE_PER_REPO = 20
 PROVIDER = "claude"
 if PROVIDER == "local":
@@ -65,10 +65,16 @@ if __name__ == "__main__":
     all_wrong = [] 
     all_missed = []
     totals = Counter()
+    failure = []
     
     for issue in sample:
        start_time = time.perf_counter()
-       result = label_fn(issue,menus[issue["repo"]])
+       try:
+           result = label_fn(issue,menus[issue["repo"]])
+       except Exception as error:
+           print(f"Repo {issue["repo"]} failed on number {issue["number"]} with {type(error).__name__}: {error}")
+           failure.append({"repo": issue["repo"], "number": issue["number"], "error": f"{type(error).__name__}: {error}"})
+           result = {"labels": [], "input_tokens": 0, "output_tokens": 0}
        end_time = time.perf_counter()
        seconds = end_time - start_time
        bot_type = [label for label in result["labels"] if is_type_label(issue["repo"], label)]
@@ -105,11 +111,14 @@ if __name__ == "__main__":
     print(f"OTHER | right {totals['other_right']} | wrong {totals['other_wrong']} | missed {totals['other_missed']} | P {pct(other_precision)} | R {pct(other_recall)}")
 
     total_cost = (total_input_tokens * (MODEL_PRICES[model_name]["input_tokens"]) / 1_000_000) + (total_output_tokens * (MODEL_PRICES[model_name]["output_tokens"]) / 1_000_000)
-    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f}")
+    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | Total_failed: {len(failure)} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f}")
 
     print(f"10 Most common wrong labels: {Counter(all_wrong).most_common(10)}\n10 Most common missed labels: {Counter(all_missed).most_common(10)}")
 
-    line = f"{run_time} | {RUN_NOTE} | {model_name} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f} "
+    for fail in failure:
+        print(f"Repo: {fail["repo"]} | Number: {fail["number"]} | Error: {fail["error"]}")
+
+    line = f"{run_time} | {RUN_NOTE} | {model_name} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | failed: {len(failure)} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f} "
 
     os.makedirs("eval/results", exist_ok=True)
     with open("eval/results/runs.txt", "a") as f:
