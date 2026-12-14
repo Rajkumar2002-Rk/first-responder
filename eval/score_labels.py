@@ -1,9 +1,9 @@
-from labeller import suggest_labels, is_type_label  
-import json, os
+from labeller import suggest_labels, is_type_label, MODEL, MODEL_PRICES 
+import json, os, time
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "exp 4 repeat: n/a display"
+RUN_NOTE = "model test: claude sonnet 5.5 (exp 4 setup) with latency"
 SAMPLE_PER_REPO = 20
 
 
@@ -50,13 +50,16 @@ if __name__ == "__main__":
         sample.extend(repo_issues[:SAMPLE_PER_REPO])
 
     total_right, total_wrong, total_missed = 0,0,0 
-    total_input_tokens, total_output_tokens = 0,0
+    total_input_tokens, total_output_tokens, total_time, slowest = 0,0,0,0
     all_wrong = [] 
     all_missed = []
     totals = Counter()
 
     for issue in sample:
+       start_time = time.perf_counter()
        result = suggest_labels(issue,menus[issue["repo"]])
+       end_time = time.perf_counter()
+       seconds = end_time - start_time
        bot_type = [label for label in result["labels"] if is_type_label(issue["repo"], label)]
        bot_other = [label for label in result["labels"] if not is_type_label(issue["repo"], label)]
        gold_type = [label for label in issue["labels"] if is_type_label(issue["repo"], label)]
@@ -74,7 +77,10 @@ if __name__ == "__main__":
        total_missed = total_missed + len(comprasion["missed"])
        total_input_tokens = total_input_tokens + result["input_tokens"]
        total_output_tokens = total_output_tokens + result["output_tokens"]
-       print(f"Repo Name: {issue["repo"]} | Issue Number: {issue["number"]} | bot labels: {result["labels"]} | maintainer labels: {issue["labels"]} | right: {len(comprasion["right"])} | wrong: {len(comprasion["wrong"])} | missed: {len(comprasion["missed"])}")
+       if slowest <= seconds:
+           slowest = seconds
+       total_time = total_time + seconds
+       print(f"Repo Name: {issue["repo"]} | Issue Number: {issue["number"]} | bot labels: {result["labels"]} | maintainer labels: {issue["labels"]} | right: {len(comprasion["right"])} | wrong: {len(comprasion["wrong"])} | missed: {len(comprasion["missed"])} | time: {seconds:.2f}")
 
     precision = ratio(total_right, total_right + total_wrong)
     recall = ratio(total_right , total_right + total_missed)
@@ -87,12 +93,12 @@ if __name__ == "__main__":
 
     print(f"OTHER | right {totals['other_right']} | wrong {totals['other_wrong']} | missed {totals['other_missed']} | P {pct(other_precision)} | R {pct(other_recall)}")
 
-    total_cost = (total_input_tokens * 0.10 / 1_000_000) + (total_output_tokens * 0.50 / 1_000_000)
-    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f}")
+    total_cost = (total_input_tokens * (MODEL_PRICES[MODEL]["input_tokens"]) / 1_000_000) + (total_output_tokens * (MODEL_PRICES[MODEL]["output_tokens"]) / 1_000_000)
+    print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f}")
 
     print(f"10 Most common wrong labels: {Counter(all_wrong).most_common(10)}\n10 Most common missed labels: {Counter(all_missed).most_common(10)}")
 
-    line = f"{run_time} | {RUN_NOTE} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} "
+    line = f"{run_time} | {RUN_NOTE} | {MODEL} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f} "
 
     os.makedirs("eval/results", exist_ok=True)
     with open("eval/results/runs.txt", "a") as f:

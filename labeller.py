@@ -1,6 +1,6 @@
 import json
 from anthropic import Anthropic
-MODEL = "claude-haiku-5-5"
+MODEL = "claude-sonnet-5-5"
 MAX_TOKENS = 1024
 EFFORT = "low"
 client = Anthropic()
@@ -17,6 +17,17 @@ TYPE_LABELS = {
     "pypa/pip": "type:",
     "psf/black": "T:",
     "pydantic/pydantic": ["bug V1", "bug V2", "feature request", "question", "documentation", "change"],
+}
+
+MODEL_PRICES = {
+    "claude-haiku-5-5": {
+        "input_tokens": 0.10,
+        "output_tokens": 0.50
+    },
+    "claude-sonnet-5-5": {
+        "input_tokens": 2.00,
+        "output_tokens": 10.00
+    }
 }
 
 def is_type_label(repo, label):
