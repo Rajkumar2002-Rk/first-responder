@@ -90,6 +90,28 @@ Repeat runs of the same version at n=80 differ by 1 to 3 points (exp 1: 48% and 
 - The guarantee has a cost. 4 of the 80 issues have no type label from the maintainers, but the schema forces one, so those 4 are always wrong. Some type labels are also near-synonyms: on poetry #10050 the maintainers chose `kind/feature` and the bot chose `kind/enhancement`.
 - I tuned the prompt on the practice set. I haven't touched the held-back test set, and the final score will come from it.
 
+### Choosing a model
+
+Same 80 practice issues, same prompt and schema (exp 4), five setups. Cost is for one run of 80 issues. Time is per issue, measured with the same timer for every model, so it includes network time.
+
+| Setup | Precision | Recall | Cost / run | Avg time | Slowest |
+|---|:---:|:---:|:---:|:---:|:---:|
+| **Claude Haiku 5.5, effort low** (current) | **78%** (3 runs: 79, 78, 78) | 60% | $0.044 | 1.2 s | 2.2 s |
+| Claude Haiku 5.5, effort medium | 74% | 57% | $0.047 | 1.4 s | 3.0 s |
+| Claude Sonnet 5.5, effort low | 74% | 57% | $0.88 | 1.1 s | 3.1 s |
+| OpenAI gpt-6-luna, effort low | 76% | 59% | $0.028 | 1.8 s | 4.9 s |
+| Qwen 3.5 4B on my laptop (Ollama, no thinking) | 75% | 58% | $0 per call | 6.4 s | 61.6 s |
+
+What I learned:
+- A bigger model didn't help. Sonnet costs 20 times more and scored 74%. The remaining mistakes look like ambiguous labels (`kind/feature` vs `kind/enhancement`, `bug V1` vs `bug V2`), not a lack of intelligence.
+- More thinking didn't help either. Haiku at medium effort was slower and scored 74%.
+- gpt-6-luna has the same listed price as Haiku but costs 38% less per run, because its tokenizer counts fewer tokens for the same text. It scored 2 points lower (inside the noise) and was slower. Switching would save about $0.20 a month at 1,000 issues, which isn't worth a second vendor.
+- A 4B model on a laptop matched Sonnet at $0 per call. But the bot is a webhook server that has to answer at any hour, so "free" really means paying for an always-on machine with enough memory, which costs more than Haiku's few cents. One issue also took 62 seconds.
+- Ollama's and OpenAI's docs don't promise that the schema is always followed, so both of those paths check the label against the allowed list in code. Neither model invented a label in these runs.
+- I didn't repeat runs whose result couldn't change the decision, such as a second Sonnet run.
+
+**Decision: Claude Haiku 5.5 at low effort.**
+
 ### The evaluation data
 
 Everything lives in `eval/`:
@@ -111,6 +133,7 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] Labeller and scorer, baseline measured
 - [x] First round of experiments: type labels at 83% precision, every run logged
 - [x] Enforce one type label in code, not only in the prompt (exp 4: precision 68% to 79%)
+- [x] Model comparison: Haiku, Sonnet, gpt-6-luna and a local Qwen model on the same 80 issues (Haiku stays)
 - [ ] Area and component labels as a separate step, with examples from each repo's past issues
 - [ ] Missing-details check (version, full error, steps to reproduce)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
