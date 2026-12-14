@@ -74,7 +74,16 @@ def build_prompt(issue, menu):
     menu_text = "\n".join(lines)
     return f"labels you can choose from:\n{menu_text}\n\nIssue title: {issue["title"]}\n\nIssue body: {issue["body"] or ''}"
 
+def check_label(label, schema, issue, model_name):
+    labels = [label]
+    if label not in schema["properties"]["label"]["enum"]:
+        print(f"WARNING: {model_name} returned '{label}' on {issue['repo']} issue {issue['number']}, which is not an allowed label, so no label is applied")
+        labels  = []
+    return labels
+        
+
 def suggest_labels(issue, menu):
+    schema = build_schema(menu, issue["repo"])
     response = client.messages.create(
         model=MODEL,
         max_tokens=MAX_TOKENS,
@@ -82,13 +91,14 @@ def suggest_labels(issue, menu):
         messages=[{"role": "user", "content": build_prompt(issue, menu)}],
         output_config={
             "effort": EFFORT,
-            "format": {"type": "json_schema", "schema": build_schema(menu, issue["repo"])},
+            "format": {"type": "json_schema", "schema": schema},
         },
     )
     if response.stop_reason != "end_turn":
         raise ValueError(f"suggest_labels failed on {issue["repo"]} issue number {issue["number"]} because of stop reason:{response.stop_reason}")
     reply = next(block.text for block in response.content if block.type == "text")
-    labels = [json.loads(reply)["label"]]
+    label = json.loads(reply)["label"]
+    labels = check_label(label, schema, issue, MODEL)
     return {
         "labels": labels,
         "input_tokens":response.usage.input_tokens,
@@ -109,10 +119,7 @@ def suggest_labels_local(issue, menu):
     if response.done_reason != "stop":
         raise ValueError(f"suggest_labels_local failed on {issue["repo"]} issue number {issue["number"]} because of stop reason:{response.done_reason}")
     label = json.loads(response.message.content)["label"]
-    labels = [label]
-    if label not in schema["properties"]["label"]["enum"]:
-        print(f"WARNING: {LOCAL_MODEL} returned '{label}' on {issue['repo']} issue {issue['number']}, which is not an allowed label, so no label is applied")
-        labels  = []
+    labels = check_label(label, schema, issue, LOCAL_MODEL)
     return {
         "labels": labels,
         "input_tokens": response.prompt_eval_count,
@@ -140,10 +147,7 @@ def suggest_labels_openai(issue, menu):
     if response.status != "completed":
             raise ValueError(f"suggest_labels_openai failed on {issue["repo"]} issue number {issue["number"]} because of stop reason:{response.status}")
     label = json.loads(response.output_text)["label"]
-    labels = [label]
-    if label not in schema["properties"]["label"]["enum"]:
-        print(f"WARNING: {OPENAI_MODEL} returned '{label}' on {issue['repo']} issue {issue['number']}, which is not an allowed label, so no label is applied")
-        labels  = []
+    labels = check_label(label, schema, issue, OPENAI_MODEL)
     return {
         "labels": labels,
         "input_tokens": response.usage.input_tokens,
@@ -160,7 +164,7 @@ if __name__ == "__main__":
     with open("eval/data/labels.json") as f:
         menus = json.load(f)
 
-    print(suggest_labels_openai(dev[0], menus[dev[0]["repo"]]))
+    print(suggest_labels(dev[0], menus[dev[0]["repo"]]))
     
 
 
