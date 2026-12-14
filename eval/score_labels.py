@@ -1,11 +1,17 @@
-from labeller import suggest_labels, is_type_label, MODEL, MODEL_PRICES 
+from labeller import suggest_labels, is_type_label, MODEL, MODEL_PRICES, suggest_labels_local, LOCAL_MODEL
 import json, os, time
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "model test: claude haiku 5.5 (exp 4 setup) effort MEDIUM"
+RUN_NOTE = "model test: qwen3.5:4b local (exp 4 setup) no thinking"
 SAMPLE_PER_REPO = 20
-
+USE_LOCAL = False
+if USE_LOCAL:
+    label_fn = suggest_labels_local
+    model_name = LOCAL_MODEL
+else:
+    label_fn = suggest_labels
+    model_name = MODEL
 
 def ratio(part, whole):
     if whole == 0:
@@ -54,10 +60,10 @@ if __name__ == "__main__":
     all_wrong = [] 
     all_missed = []
     totals = Counter()
-
+    
     for issue in sample:
        start_time = time.perf_counter()
-       result = suggest_labels(issue,menus[issue["repo"]])
+       result = label_fn(issue,menus[issue["repo"]])
        end_time = time.perf_counter()
        seconds = end_time - start_time
        bot_type = [label for label in result["labels"] if is_type_label(issue["repo"], label)]
@@ -93,12 +99,12 @@ if __name__ == "__main__":
 
     print(f"OTHER | right {totals['other_right']} | wrong {totals['other_wrong']} | missed {totals['other_missed']} | P {pct(other_precision)} | R {pct(other_recall)}")
 
-    total_cost = (total_input_tokens * (MODEL_PRICES[MODEL]["input_tokens"]) / 1_000_000) + (total_output_tokens * (MODEL_PRICES[MODEL]["output_tokens"]) / 1_000_000)
+    total_cost = (total_input_tokens * (MODEL_PRICES[model_name]["input_tokens"]) / 1_000_000) + (total_output_tokens * (MODEL_PRICES[model_name]["output_tokens"]) / 1_000_000)
     print(f"Total Right: {total_right} | Total_wrong: {total_wrong} | Total_missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Total cost: {total_cost:.4f} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f}")
 
     print(f"10 Most common wrong labels: {Counter(all_wrong).most_common(10)}\n10 Most common missed labels: {Counter(all_missed).most_common(10)}")
 
-    line = f"{run_time} | {RUN_NOTE} | {MODEL} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f} "
+    line = f"{run_time} | {RUN_NOTE} | {model_name} | n: {len(sample)} | right: {total_right} | wrong: {total_wrong} |  missed: {total_missed} | precision: {pct(precision)} | recall: {pct(recall)} | Cost: ${total_cost:.4f} | type P {pct(type_precision)} R {pct(type_recall)} | other P {pct(other_precision)} R {pct(other_recall)} | Avg_time: {ratio(total_time, len(sample)):.2f} | slowest: {slowest:.2f} "
 
     os.makedirs("eval/results", exist_ok=True)
     with open("eval/results/runs.txt", "a") as f:

@@ -1,9 +1,14 @@
 import json
+from ollama import chat
 from anthropic import Anthropic
+# -- Claude --
 MODEL = "claude-haiku-5-5"
 MAX_TOKENS = 16000
 EFFORT = "low"
 client = Anthropic()
+# -- Local model (ollama) --
+LOCAL_MODEL = "qwen3.5:4b"
+
 SYSTEM_PROMPT = """ You are an issue triage assistant for an open-source Python project on GitHub.
 Your job: read one new issue and pick the labels a maintainer would apply.
 Rules:
@@ -27,7 +32,11 @@ MODEL_PRICES = {
     "claude-sonnet-5-5": {
         "input_tokens": 2.00,
         "output_tokens": 10.00
-    }
+    },
+    "qwen3.5:4b": {
+        "input_tokens": 0,
+        "output_tokens": 0
+    },
 }
 
 def is_type_label(repo, label):
@@ -76,6 +85,30 @@ def suggest_labels(issue, menu):
         "output_tokens":response.usage.output_tokens
     }
 
+def suggest_labels_local(issue, menu):
+    schema = build_schema(menu, issue["repo"])
+    response = chat(
+        model=LOCAL_MODEL,
+        messages=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_prompt(issue, menu)}
+        ],
+        format=schema,
+        think=False,
+    )
+    if response.done_reason != "stop":
+        raise ValueError(f"suggest_labels_local failed on {issue["repo"]} issue number {issue["number"]} because of stop reason:{response.done_reason}")
+    label = json.loads(response.message.content)["label"]
+    labels = [label]
+    if label not in schema["properties"]["label"]["enum"]:
+        print(f"WARNING: {LOCAL_MODEL} returned '{label}' on {issue['repo']} issue {issue['number']}, which is not an allowed label, so no label is applied")
+        labels  = []
+    return {
+        "labels": labels,
+        "input_tokens": response.prompt_eval_count,
+        "output_tokens": response.eval_count
+    }
+
 if __name__ == "__main__":
     with open("eval/data/dev.json") as f:
         dev = json.load(f)
@@ -83,7 +116,7 @@ if __name__ == "__main__":
     with open("eval/data/labels.json") as f:
         menus = json.load(f)
 
-    print(suggest_labels(dev[0], menus[dev[0]["repo"]]))
+    print(suggest_labels_local(dev[0], menus[dev[0]["repo"]]))
     
 
 
