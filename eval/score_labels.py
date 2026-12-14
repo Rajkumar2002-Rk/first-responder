@@ -1,17 +1,22 @@
-from labeller import suggest_labels, is_type_label, MODEL, MODEL_PRICES, suggest_labels_local, LOCAL_MODEL
+from labeller import suggest_labels, is_type_label, MODEL, MODEL_PRICES, suggest_labels_local, LOCAL_MODEL, suggest_labels_openai, OPENAI_MODEL
 import json, os, time
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "model test: qwen3.5:4b local (exp 4 setup) no thinking"
+RUN_NOTE = "model test: gpt-6-luna (exp 4 setup) effort low"
 SAMPLE_PER_REPO = 20
-USE_LOCAL = False
-if USE_LOCAL:
+PROVIDER = "claude"
+if PROVIDER == "local":
     label_fn = suggest_labels_local
     model_name = LOCAL_MODEL
-else:
+elif PROVIDER == "claude":
     label_fn = suggest_labels
     model_name = MODEL
+elif PROVIDER == "openai":
+    label_fn = suggest_labels_openai
+    model_name = OPENAI_MODEL
+else:
+    raise ValueError(f"{PROVIDER} unknown provider, check the spelling or change the provider")
 
 def ratio(part, whole):
     if whole == 0:

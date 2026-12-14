@@ -1,13 +1,19 @@
 import json
 from ollama import chat
 from anthropic import Anthropic
+from openai import OpenAI
 # -- Claude --
 MODEL = "claude-haiku-5-5"
-MAX_TOKENS = 16000
 EFFORT = "low"
+MAX_TOKENS = 16000
 client = Anthropic()
 # -- Local model (ollama) --
 LOCAL_MODEL = "qwen3.5:4b"
+# -- Open AI --
+OPENAI_MODEL = "gpt-6-luna"
+openai_client = OpenAI()
+OPENAI_EFFORT = "low"
+
 
 SYSTEM_PROMPT = """ You are an issue triage assistant for an open-source Python project on GitHub.
 Your job: read one new issue and pick the labels a maintainer would apply.
@@ -37,6 +43,10 @@ MODEL_PRICES = {
         "input_tokens": 0,
         "output_tokens": 0
     },
+    "gpt-6-luna": {
+        "input_tokens": 0.10,
+        "output_tokens": 0.50
+    }
 }
 
 def is_type_label(repo, label):
@@ -109,6 +119,40 @@ def suggest_labels_local(issue, menu):
         "output_tokens": response.eval_count
     }
 
+def suggest_labels_openai(issue, menu):
+    schema = build_schema(menu, issue["repo"])
+    response = openai_client.responses.create(
+        model=OPENAI_MODEL,
+        input=[
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": build_prompt(issue, menu)}
+        ],
+        text={
+            "format":{
+                "type": "json_schema",
+                "name": "labels",
+                "strict": True,
+                "schema": schema
+            }
+        },
+        reasoning={"effort": OPENAI_EFFORT},
+    )
+    if response.status != "completed":
+            raise ValueError(f"suggest_labels_openai failed on {issue["repo"]} issue number {issue["number"]} because of stop reason:{response.status}")
+    label = json.loads(response.output_text)["label"]
+    labels = [label]
+    if label not in schema["properties"]["label"]["enum"]:
+        print(f"WARNING: {OPENAI_MODEL} returned '{label}' on {issue['repo']} issue {issue['number']}, which is not an allowed label, so no label is applied")
+        labels  = []
+    return {
+        "labels": labels,
+        "input_tokens": response.usage.input_tokens,
+        "output_tokens": response.usage.output_tokens
+        }
+
+
+
+
 if __name__ == "__main__":
     with open("eval/data/dev.json") as f:
         dev = json.load(f)
@@ -116,7 +160,7 @@ if __name__ == "__main__":
     with open("eval/data/labels.json") as f:
         menus = json.load(f)
 
-    print(suggest_labels_local(dev[0], menus[dev[0]["repo"]]))
+    print(suggest_labels_openai(dev[0], menus[dev[0]["repo"]]))
     
 
 
