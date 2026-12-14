@@ -3,7 +3,7 @@ import json, os, time
 from collections import Counter
 from datetime import datetime
 run_time = datetime.now().strftime("%Y-%m-%d %H:%M")
-RUN_NOTE = "model test: claude sonnet 5.5 (exp 4 setup) with latency"
+RUN_NOTE = "model test: claude haiku 5.5 (exp 4 setup) effort MEDIUM"
 SAMPLE_PER_REPO = 20
 
 

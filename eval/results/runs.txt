@@ -9,3 +9,4 @@
 2026-12-13 00:02 | exp 4 repeat: n/a display | n: 80 | right: 62 | wrong: 18 |  missed: 42 | precision: 78% | recall: 60% | Cost: $0.0444 | type P 78% R 82% | other P n/a R 0% 
 2026-12-13 23:06 | model test: haiku 5.5 (exp 4 setup) with latency | n: 80 | right: 62 | wrong: 18 |  missed: 42 | precision: 78% | recall: 60% | Cost: $0.0444 | type P 78% R 82% | other P n/a R 0% | Avg_time: 1.23 | slowest: 2.23 
 2026-12-14 00:36 | model test: claude sonnet 5.5 (exp 4 setup) with latency | claude-sonnet-5-5 | n: 80 | right: 59 | wrong: 21 |  missed: 45 | precision: 74% | recall: 57% | Cost: $0.8839 | type P 74% R 78% | other P n/a R 0% | Avg_time: 1.08 | slowest: 3.09 
+2026-12-14 00:44 | model test: claude haiku 5.5 (exp 4 setup) effort MEDIUM | claude-haiku-5-5 | n: 80 | right: 59 | wrong: 21 |  missed: 45 | precision: 74% | recall: 57% | Cost: $0.0465 | type P 74% R 78% | other P n/a R 0% | Avg_time: 1.41 | slowest: 3.04 

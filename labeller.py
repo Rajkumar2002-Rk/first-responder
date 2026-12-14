@@ -1,7 +1,7 @@
 import json
 from anthropic import Anthropic
-MODEL = "claude-sonnet-5-5"
-MAX_TOKENS = 1024
+MODEL = "claude-haiku-5-5"
+MAX_TOKENS = 16000
 EFFORT = "low"
 client = Anthropic()
 SYSTEM_PROMPT = """ You are an issue triage assistant for an open-source Python project on GitHub.
