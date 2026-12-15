@@ -21,6 +21,15 @@ def is_empty(text):
     else:
         return False
 
+def mentions_error(body):
+    if body is None:
+        return False
+    if re.search(r"error|traceback|exception", body, re.IGNORECASE):
+        return True
+    return False
+    
+    
+
 def missing_details_pip(body):
     sections = get_sections(body)
     missing = []
@@ -31,7 +40,7 @@ def missing_details_pip(body):
         missing.append("version")
     if is_empty(steps):
         missing.append("steps")
-    if is_empty(output):
+    if is_empty(output) and mentions_error(body):
         missing.append("output")
     return missing
     
