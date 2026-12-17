@@ -8,6 +8,8 @@ both, flagged_only, asked_only, neither = 0, 0, 0, 0
 asked_only_numbers = []
 flagged_only_numbers = []
 disagreements = []
+llm_flagged_count = 0
+llm_and_asked = 0
 for issue in dev:
     if issue["repo"] == "pypa/pip" and "type: bug" in issue["labels"]:
         rules_missing = missing_details_pip(issue["body"])
@@ -15,6 +17,10 @@ for issue in dev:
         llm_result = missing_details_llm(issue)
         llm_flagged = bool(llm_result["missing"])
         asked = "S: awaiting response" in issue["labels"]
+        if llm_flagged:
+            llm_flagged_count += 1
+        if llm_flagged and asked:
+            llm_and_asked += 1
         if flagged != llm_flagged:
             disagreements.append({
                 "issue number": issue["number"],
@@ -33,7 +39,9 @@ for issue in dev:
         else:
             neither = neither + 1
 
-print(f"both: {both} | flagged only: {flagged_only} | asked_only: {asked_only} | neither: {neither} | asked_only_numbers: {asked_only_numbers} | flagged_only_number: {flagged_only_numbers}")
+print(f"RULES | both: {both} | flagged only: {flagged_only} | asked_only: {asked_only} | neither: {neither} | asked_only_numbers: {asked_only_numbers} | flagged_only_number: {flagged_only_numbers} ")
+
+print(f"LLM | llm_flagged: {llm_flagged_count} | llm_and_asked: {llm_and_asked}")
 
 for disagreement in disagreements:
     print(disagreement)

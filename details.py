@@ -18,15 +18,15 @@ Rules:
 DETAILS_SCHEMA = {
         "type": "object",
         "properties": {
-            "missing": {
-                "type": "array",
-                "items": {"type": "string", "enum": ["version", "steps", "output"]}
-            },
             "reason":{
                 "type": "string"
             },
+            "missing":{
+                "type": "array",
+                "items": {"type": "string", "enum": ["version", "steps", "output"]}
+            },
         },
-        "required": ["missing", "reason"],
+        "required": ["reason", "missing"],
         "additionalProperties": False
     }
 
