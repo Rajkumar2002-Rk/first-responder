@@ -1,4 +1,5 @@
 import re, json
+from collections import Counter
 from labeller import client, MODEL, EFFORT, MAX_TOKENS
 
 OK_VERSION_WORDS = ["any", "latest", "main", "master", "tip of tree"]
@@ -108,4 +109,22 @@ def missing_details_llm(issue):
         "input_tokens": response.usage.input_tokens,
         "output_tokens": response.usage.output_tokens
     }
-    
+
+def missing_details_vote(issue):
+    runs = []
+    votes = Counter()
+    for _ in range(3):
+        result = missing_details_llm(issue)
+        runs.append(result)
+    for run in runs:
+        votes.update(run["missing"])
+    ask = [detail for detail, count in votes.items() if count == 3]
+    unsure = [detail for detail, count in votes.items() if count < 3]
+    return {
+        "ask": ask,
+        "unsure": unsure,
+        "reasons": [run["reason"] for run in runs if run["missing"]],
+        "input_tokens": sum(run["input_tokens"] for run in runs),
+        "output_tokens": sum(run["output_tokens"] for run in runs)
+    }
+
