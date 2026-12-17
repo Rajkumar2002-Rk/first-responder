@@ -1,5 +1,5 @@
 import json
-from details import missing_details_pip
+from details import missing_details_pip, missing_details_llm
 
 with open("eval/data/dev.json") as f:
     dev = json.load(f)
@@ -7,10 +7,21 @@ with open("eval/data/dev.json") as f:
 both, flagged_only, asked_only, neither = 0, 0, 0, 0
 asked_only_numbers = []
 flagged_only_numbers = []
+disagreements = []
 for issue in dev:
     if issue["repo"] == "pypa/pip" and "type: bug" in issue["labels"]:
-        flagged = bool(missing_details_pip(issue["body"]))
+        rules_missing = missing_details_pip(issue["body"])
+        flagged = bool(rules_missing)
+        llm_result = missing_details_llm(issue)
+        llm_flagged = bool(llm_result["missing"])
         asked = "S: awaiting response" in issue["labels"]
+        if flagged != llm_flagged:
+            disagreements.append({
+                "issue number": issue["number"],
+                "rules": rules_missing,
+                "llm": llm_result["missing"],
+                "llm reason": llm_result["reason"]
+            })
         if flagged and asked:
             both = both + 1
         elif flagged and not asked:
@@ -23,6 +34,9 @@ for issue in dev:
             neither = neither + 1
 
 print(f"both: {both} | flagged only: {flagged_only} | asked_only: {asked_only} | neither: {neither} | asked_only_numbers: {asked_only_numbers} | flagged_only_number: {flagged_only_numbers}")
+
+for disagreement in disagreements:
+    print(disagreement)
 
 
         
