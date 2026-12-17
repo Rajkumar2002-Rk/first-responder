@@ -22,7 +22,7 @@ for issue in dev:
         else:
             neither = neither + 1
 
-print(f"both: {both} | flagged only: {flagged_only} | asked_only: {asked_only} | neither: {neither} | aksed_only_numbers: {asked_only_numbers} | flagged_only_number: {flagged_only_numbers}")
+print(f"both: {both} | flagged only: {flagged_only} | asked_only: {asked_only} | neither: {neither} | asked_only_numbers: {asked_only_numbers} | flagged_only_number: {flagged_only_numbers}")
 
 
         
