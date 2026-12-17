@@ -112,6 +112,29 @@ What I learned:
 
 **Decision: Claude Haiku 5.5 at low effort.**
 
+### Asking for missing details
+
+Maintainers often have to reply "which version?" or "can you paste the full error?" before they can even start. On pip that shows up as the `S: awaiting response` label. The bot should ask first, but only when it's clearly right, because a wrong question to a stranger costs trust.
+
+**Rules first.** pip's bug form has fixed headings (`pip version`, `How to Reproduce`, `Output`), and GitHub writes `_No response_` under any field left empty. So the first check was plain Python: a field is missing if it's empty, and a version must contain a number like `25.0`. On the 72 pip issues labelled `type: bug`, that first version flagged 37. Reading the flagged issues showed most of those flags were wrong, for three reasons I fixed one at a time:
+
+| Change | Issues flagged |
+|---|:---:|
+| First rules | 37 |
+| Ask for output only if the issue mentions an error | 27 |
+| ...and not if the reporter already pasted a code block | 14 |
+| Accept "any", "latest", "main" and "tip of tree" as a version | 11 |
+
+**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so a second layer asks Claude Haiku 5.5, with six rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
+
+**Unsure means ask a person.** On borderline issues Haiku's answer changed from run to run, so each issue gets three runs. If all three agree a detail is missing, the bot asks the reporter. If only one or two do, it leaves a short note for maintainers with the reason instead. On the 72 bug reports: 5 questions to reporters and 4 maintainer notes, for about 6 cents (216 calls). The most consistent questions were on reports where the reporter says they can't reproduce the bug.
+
+**Honest notes:**
+- The answer key is weak. Only 4 of the 72 bug reports carry `S: awaiting response`, and maintainers often ask in a comment or just close the issue, so I read the issues by hand instead of trusting the label.
+- The bot asked about none of those 4. That's the trade-off I chose: it stays quiet unless it's sure.
+- My own hand check had a mistake. I judged one issue as missing its traceback after reading a truncated preview. The full text had it, and Haiku was right.
+- All of this was tuned on the practice set. The held-back test set is still untouched, and it covers pip only so far.
+
 ### The evaluation data
 
 Everything lives in `eval/`:
@@ -134,8 +157,8 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] First round of experiments: type labels at 83% precision, every run logged
 - [x] Enforce one type label in code, not only in the prompt (exp 4: precision 68% to 79%)
 - [x] Model comparison: Haiku, Sonnet, gpt-6-luna and a local Qwen model on the same 80 issues (Haiku stays)
-- [ ] Area and component labels as a separate step, with examples from each repo's past issues
-- [ ] Missing-details check (version, full error, steps to reproduce)
+- [ ] Area and component labels: explored and parked for now. The most common area label in each repo has only 7 to 12 examples in the practice set, too few to measure
+- [x] Missing-details check for pip: rules plus Haiku, three runs per issue (poetry and pydantic next)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
 - [ ] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice
 - [ ] Prompt-injection tests, tracing per delivery, an eval gate in CI
