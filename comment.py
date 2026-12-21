@@ -11,6 +11,7 @@ REASON_SENTENCES = {
     "error_not_pasted": "An error is mentioned, but its full text isn't pasted, so the exact failure is unknown.",
     "unclear_if_bug": "It isn't clear this reports something broken. It may be a question or a feature request rather than a bug."
 }
+BOT_LOGIN = "issue-first-responder[bot]"
 
 def build_comment(ask, unsure, reason_codes):
     if not ask and not unsure:
@@ -32,3 +33,7 @@ def build_comment(ask, unsure, reason_codes):
         parts.append("</details>")  
     return "\n".join(parts)
     
+def already_commented(comments):
+   return any(comment["user"]["login"] == BOT_LOGIN and MARKER in comment["body"] for comment in comments)
+   
+       
