@@ -33,7 +33,8 @@ async def receive_webhook(request: Request):
     if event == "issues" and action == "opened":
         repo = data["repository"]["full_name"]
         issue_number = data["issue"]["number"]
-        if add_job(delivery, repo, issue_number):
+        installation_id = data["installation"]["id"]
+        if add_job(delivery, repo, issue_number, installation_id):
             decision = "JOB"
         else:
             decision = "duplicate"

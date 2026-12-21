@@ -13,15 +13,15 @@ def init_db():
         status TEXT,
         created_at TEXT DEFAULT CURRENT_TIMESTAMP,
         attempts INTEGER DEFAULT 0,
-        next_try_at REAL DEFAULT 0
+        next_try_at REAL DEFAULT 0,
+        installation_id INTEGER
         )"""
     )
     db.close()
 
-def add_job(delivery_id, repo, issue_number):
+def add_job(delivery_id, repo, issue_number, installation_id):
     db = sqlite3.connect(DB_PATH)
-    cursor = db.execute("INSERT OR IGNORE INTO jobs (delivery_id, repo, issue_number, status) VALUES (?, ?, ?, ?)",
-                        (delivery_id, repo, issue_number, "queued"))
+    cursor = db.execute("INSERT OR IGNORE INTO jobs (delivery_id, repo, issue_number, status, installation_id) VALUES (?, ?, ?, ?, ?)", (delivery_id, repo, issue_number, "queued", installation_id))
     db.commit()
     db.close()
     return cursor.rowcount == 1
@@ -29,7 +29,7 @@ def add_job(delivery_id, repo, issue_number):
 
 def claim_next_job():
     db = sqlite3.connect(DB_PATH)
-    job = db.execute("SELECT delivery_id, repo, issue_number, attempts FROM jobs WHERE status = 'queued' AND next_try_at <= ? ORDER by created_at LIMIT 1",(time.time(),)).fetchone()
+    job = db.execute("SELECT delivery_id, repo, issue_number, attempts, installation_id FROM jobs WHERE status = 'queued' AND next_try_at <= ? ORDER by created_at LIMIT 1",(time.time(),)).fetchone()
     if job is None:
         db.close()
         return None
