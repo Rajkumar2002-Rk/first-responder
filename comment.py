@@ -5,8 +5,14 @@ DETAIL_REQUESTS = {
 }
 
 MARKER = "<!-- first-responder:v1 -->"
+REASON_SENTENCES = {
+    "cannot_reproduce": "The reporter says they couldn't reproduce the problem themselves, so it may depend on their environment. Asking for their full setup might help.",
+    "external_reference": "The steps rely on a file, script or project that isn't included in the issue, so the bug can't be reproduced from the issue alone.",
+    "error_not_pasted": "An error is mentioned, but its full text isn't pasted, so the exact failure is unknown.",
+    "unclear_if_bug": "It isn't clear this reports something broken. It may be a question or a feature request rather than a bug."
+}
 
-def build_comment(ask, unsure, reasons):
+def build_comment(ask, unsure, reason_codes):
     if not ask and not unsure:
         return None
     parts = [MARKER]
@@ -19,8 +25,10 @@ def build_comment(ask, unsure, reasons):
         parts.append("<details><summary>Notes for maintainers</summary>")
         parts.append("")
         parts.append(f"Not sure about: {', '.join(unsure)}")
-        for reason in reasons:
-            parts.append(f"- {reason}")
-        parts.append("</details>")
+        for code in reason_codes:
+            sentence = REASON_SENTENCES.get(code)
+            if sentence:
+                parts.append(f"- {sentence}")
+        parts.append("</details>")  
     return "\n".join(parts)
     
