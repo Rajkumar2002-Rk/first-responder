@@ -63,3 +63,29 @@ def create_comment(repo, issue_number, body, token):
     )
     response.raise_for_status()
     return response.json()
+
+def get_issue(repo, issue_number, token):
+    response = httpx.get(
+        f"{API}/repos/{repo}/issues/{issue_number}",
+        headers = token_headers(token),
+    )
+    response.raise_for_status()
+    return response.json()
+
+def list_labels(repo, token, per_page=100):
+    labels = []
+    page = 1
+    while True:
+        response = httpx.get(
+            f"{API}/repos/{repo}/labels",
+            headers = token_headers(token),
+            params = {"per_page": per_page, "page": page},
+        )
+        response.raise_for_status()
+        batch = response.json()
+        labels.extend(batch)
+        if len(batch) < per_page:
+            break
+        else:
+            page += 1
+    return labels
