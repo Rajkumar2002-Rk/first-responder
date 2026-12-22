@@ -1,6 +1,7 @@
-import time
+import time, os
 from db import claim_next_job, finish_job, requeue_stuck_jobs, schedule_retry
-import os
+from process import process_issue
+
 
 MAX_ATTEMPTS = 3
 rescued_jobs = requeue_stuck_jobs()
@@ -10,7 +11,7 @@ def do_work(job):
     if os.path.exists("FAIL"):
         raise RuntimeError("fake outage: Github is down")
     else:
-        time.sleep(5)
+        process_issue(job[1], job[2], job[4])
 
 while True:
     job = claim_next_job()

@@ -191,7 +191,7 @@ GITHUB_APP_PRIVATE_KEY_PATH=app.pem
 ```bash
 uv run --env-file .env uvicorn server:app --port 8000 --reload             # webhook server
 npx smee-client -u "$(grep '^WEBHOOK_PROXY_URL=' .env | cut -d= -f2-)" -t http://localhost:8000/webhook
-uv run python worker.py                                                    # worker
+uv run --env-file .env python worker.py                                    # worker (shadow mode: logs, posts nothing)
 uv run --env-file .env python redeliver.py                                 # resend failed deliveries
 uv run python -m eval.score_labels                                         # score the labeller
 ```
