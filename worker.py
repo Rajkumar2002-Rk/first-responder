@@ -21,7 +21,10 @@ while True:
     else:
         print(f"working on {job[0],job[1],job[2]}")
         try:
-            do_work(job)
+            do_work(job) 
+            if os.path.exists("CRASH"):
+                print("CRASH on purpose: posted, but not marked done")
+                os._exit(1)
             finish_job(job[0],"done")
             print(f"done, {job[2]}")
         except Exception as e:
