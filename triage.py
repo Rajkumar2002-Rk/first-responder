@@ -1,4 +1,4 @@
-from labeller import TYPE_LABELS, BUG_LABELS, suggest_labels
+from labeller import TYPE_LABELS, BUG_LABELS, suggest_labels, is_type_label
 from details import missing_details_vote
 from comment import build_comment
 def triage(issue, menu):
@@ -8,8 +8,12 @@ def triage(issue, menu):
             "labels": [],
             "comment": None
         }
-    response = suggest_labels(issue, menu)
-    labels = response["labels"]
+    existing  = [label for label in issue.get("current_labels", []) if is_type_label(issue["repo"], label)]
+    if existing:
+        labels = existing
+    else:
+        response = suggest_labels(issue, menu)
+        labels = response["labels"]
     if BUG_LABELS.get(issue["repo"]) not in labels:
         return {
             "labels": labels,
