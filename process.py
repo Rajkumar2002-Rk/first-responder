@@ -1,4 +1,4 @@
-from github_app import installation_token, get_issue, list_comments, list_labels, create_comment
+from github_app import installation_token, get_issue, list_comments, list_labels, create_comment, add_labels
 from comment import already_commented
 from triage import triage
 import os
@@ -20,9 +20,13 @@ def process_issue(repo, issue_number, installation_id):
     }
     menu = list_labels(repo, token)
     result = triage(issue, menu)
-    print(f"SHADOW {repo} #{issue_number} would label: {result["labels"]}")
+    if LIVE and result["labels"]:
+        add_labels(repo, issue_number, result["labels"], token)
+        print(f"Bot LABELED {result["labels"]} on issue number #{issue_number} in repo {repo}")
+    else:
+        print(f"SHADOW {repo} #{issue_number} would label: {result["labels"]}")
     if result["comment"] is None:
-        print(f"SHADOW There is no comment to post")
+        print(f" There is no comment to post")
     elif LIVE:
         create_comment(repo, issue_number, result["comment"], token)
         print(f"POSTED {repo} #{issue_number}")

@@ -98,3 +98,12 @@ def list_labels(repo, token, per_page=100):
         else:
             page += 1
     return labels
+
+def add_labels(repo, issue_number, labels, token):
+    response = httpx.post(
+        f"{API}/repos/{repo}/issues/{issue_number}/labels",
+        headers = token_headers(token),
+        json = {"labels": labels}
+    )
+    response.raise_for_status()
+    return response.json()
