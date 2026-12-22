@@ -1,7 +1,9 @@
-from github_app import installation_token, get_issue, list_comments, list_labels
+from github_app import installation_token, get_issue, list_comments, list_labels, create_comment
 from comment import already_commented
 from triage import triage
+import os
 
+LIVE = os.environ.get("FIRST_RESPONDER_LIVE") == "1"
 
 def process_issue(repo, issue_number, installation_id):
     token = installation_token(installation_id)
@@ -21,6 +23,9 @@ def process_issue(repo, issue_number, installation_id):
     print(f"SHADOW {repo} #{issue_number} would label: {result["labels"]}")
     if result["comment"] is None:
         print(f"SHADOW There is no comment to post")
+    elif LIVE:
+        create_comment(repo, issue_number, result["comment"], token)
+        print(f"POSTED {repo} #{issue_number}")
     else:
         print(f"SHADOW Bot WOULD POST: {result["comment"]}")
     return result
