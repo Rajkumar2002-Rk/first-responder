@@ -28,6 +28,12 @@ TYPE_LABELS = {
     "pypa/pip": "type:",
     "psf/black": "T:",
     "pydantic/pydantic": ["bug V1", "bug V2", "feature request", "question", "documentation", "change"],
+    "Rajkumar2002-Rk/first-responder-sandbox": ["bug", "enhancement", "documentation", "question"] # Test Repo
+}   
+
+BUG_LABELS = {
+    "pypa/pip": "type: bug",
+    "Rajkumar2002-Rk/first-responder-sandbox": "bug"
 }
 
 MODEL_PRICES = {
@@ -51,7 +57,7 @@ MODEL_PRICES = {
 
 def is_type_label(repo, label):
     rule = TYPE_LABELS[repo]
-    if repo == "pydantic/pydantic":
+    if isinstance(rule, list):
         return label in rule
     return label.startswith(rule)
 
