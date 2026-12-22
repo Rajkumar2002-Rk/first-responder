@@ -46,14 +46,23 @@ def token_headers(token):
         "X-GitHub-Api-Version": API_VERSION
     }
 
-def list_comments(repo, issue_number, token):
-    response = httpx.get(
-        f"{API}/repos/{repo}/issues/{issue_number}/comments",
-        headers = token_headers(token),
-        params = {"per_page":100}
-    )
-    response.raise_for_status()
-    return response.json()
+def list_comments(repo, issue_number, token, per_page=100):
+    comments = []
+    page = 1
+    while True:
+        response = httpx.get(
+            f"{API}/repos/{repo}/issues/{issue_number}/comments",
+            headers = token_headers(token),
+            params = {"per_page":per_page, "page": page}
+        )
+        response.raise_for_status()
+        batch = response.json()
+        comments.extend(batch)
+        if len(batch) < per_page:
+            break
+        else:
+            page += 1
+    return comments
 
 def create_comment(repo, issue_number, body, token):
     response = httpx.post(
