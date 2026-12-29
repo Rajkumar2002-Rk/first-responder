@@ -52,7 +52,7 @@ flowchart TD
 | `process.py` | Runs one issue: looks for its own comment, fetches the current text, decides, then posts or only logs |
 | `triage.py` | Decides the label and the comment text. Never talks to GitHub, so it's easy to test |
 | `labeller.py` | One Claude call per issue, limited to that repo's own labels |
-| `details.py` | Finds missing details: rules, then three Claude calls that have to agree |
+| `details.py` | Finds missing details with three Claude calls that have to agree. The older rules are kept as a baseline for the evals |
 | `comment.py` | Every sentence the bot can post, and the check for "did I already comment?" |
 | `github_app.py` | Every call to GitHub: login, issues, labels, comments |
 
@@ -153,7 +153,7 @@ Maintainers often have to reply "which version?" or "can you paste the full erro
 | ...and not if the reporter already pasted a code block | 14 |
 | Accept "any", "latest", "main" and "tip of tree" as a version | 11 |
 
-**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so a second layer asks Claude Haiku 5.5, with eight rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
+**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so the bot asks Claude Haiku 5.5 instead, with eight rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
 
 **Unsure means ask a person.** On borderline issues Haiku's answer changed from run to run, so each issue gets three runs. If all three agree a detail is missing, the bot asks the reporter. If only one or two do, it leaves a short note for maintainers with the reason instead.
 
@@ -198,7 +198,7 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] Enforce one type label in code, not only in the prompt (exp 4: precision 68% to 79%)
 - [x] Model comparison: Haiku, Sonnet, gpt-6-luna and a local Qwen model on the same 80 issues (Haiku stays)
 - [ ] Area and component labels: explored and parked for now. The most common area label in each repo has only 7 to 12 examples in the practice set, too few to measure
-- [x] Missing-details check for pip: rules plus Haiku, three runs per issue (poetry and pydantic next)
+- [x] Missing-details check for pip: Haiku, three runs per issue, measured against a rules-only baseline (poetry and pydantic next)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
 - [x] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice (crash-tested on the sandbox)
 - [ ] Prompt-injection tests, tracing per delivery, an eval gate in CI
