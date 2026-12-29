@@ -6,10 +6,10 @@ DETAIL_REQUESTS = {
 
 MARKER = "<!-- first-responder:v1 -->"
 REASON_SENTENCES = {
-    "cannot_reproduce": "The reporter says they couldn't reproduce the problem themselves, so it may depend on their environment. Asking for their full setup might help.",
+    "cannot_reproduce": "The steps may not be enough to reproduce this, and it could depend on the reporter's environment. Asking for their full setup might help.",
     "external_reference": "The steps rely on a file, script or project that isn't included in the issue, so the bug can't be reproduced from the issue alone.",
-    "error_not_pasted": "An error is mentioned, but its full text isn't pasted, so the exact failure is unknown.",
-    "unclear_if_bug": "It isn't clear this reports something broken. It may be a question or a feature request rather than a bug."
+    "error_not_pasted": "An error is mentioned, but its full text may not be pasted, so the exact failure could be unclear. Asking for the complete output might help.",
+    "unclear_if_bug": "It isn't clear this reports something broken. It may be a question or a feature request rather than a bug.",
 }
 BOT_LOGIN = "issue-first-responder[bot]"
 
