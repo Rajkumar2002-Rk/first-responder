@@ -1,5 +1,7 @@
+from projects import PROJECTS
+
 DETAIL_REQUESTS = {
-    "version": "your pip version (the output of `pip --version`)",
+    "version": "your {name} version (the output of `{version_command}`)",
     "steps": "the exact commands that reproduce the problem",
     "output": "the full error output"
 }
@@ -13,14 +15,14 @@ REASON_SENTENCES = {
 }
 BOT_LOGIN = "issue-first-responder[bot]"
 
-def build_comment(ask, unsure, reason_codes):
+def build_comment(ask, unsure, reason_codes, repo):
     if not ask and not unsure:
         return None
     parts = [MARKER]
     if ask:
         parts.append("Thanks for the report! To help the maintainers look into this, could you add:")
         for detail in ask:
-            parts.append(f"- {DETAIL_REQUESTS[detail]}")
+            parts.append(f"- {DETAIL_REQUESTS[detail].format(name=PROJECTS[repo]["name"], version_command=PROJECTS[repo]["version_command"])}")
     if unsure:
         parts.append("")
         parts.append("<details><summary>Notes for maintainers</summary>")

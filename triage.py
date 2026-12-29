@@ -20,7 +20,7 @@ def triage(issue, menu):
             "comment": None
         }
     vote = missing_details_vote(issue)
-    comment = build_comment(vote["ask"], vote["unsure"], vote["reason_codes"])
+    comment = build_comment(vote["ask"], vote["unsure"], vote["reason_codes"], issue["repo"])
     return {
         "labels": labels,
         "comment": comment
