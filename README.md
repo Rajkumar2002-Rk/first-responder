@@ -16,10 +16,10 @@
   <img src="https://img.shields.io/badge/status-building%20in%20public-8250df" alt="Status: building in public">
 </p>
 
-I'm building it so that when someone opens an issue, it suggests labels from that repo's own label list, checks for missing details, looks for likely duplicates, and posts one helpful comment.
+When someone opens an issue, it adds one type label from that repo's own label list, checks for missing details, and posts at most one comment. Looking for likely duplicates comes later.
 
 > [!NOTE]
-> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller picks exactly one type label per issue (bug, feature request, question), enforced by the output schema, and it's right 78 to 79% of the time on practice issues. Area labels come next. It doesn't post comments yet, and it isn't deployed.
+> **Building in public since 8 Dec 2026.** The plumbing is done and tested against real GitHub events. The AI labeller picks exactly one type label per issue (bug, feature request, question), enforced by the output schema, and it's right 78 to 79% of the time on practice issues. It can label and comment on real issues, but so far only on my own test repo: posting is off by default, it isn't deployed, and nobody else uses it yet.
 
 ## How it works
 
@@ -33,7 +33,13 @@ flowchart TD
     D --> E["Worker"]
     E -- "fails" --> R["retry after 2 s, then 4 s"]
     R --> E
-    E --> F["AI labeller<br/>Claude Haiku 5.5"]
+    E --> S{"Own comment<br/>already there?"}
+    S -- yes --> Z["stop, job done"]
+    S -- no --> F["One type label<br/>the one already there, or Claude Haiku 5.5"]
+    F --> M{"Bug, on a repo<br/>with a details check?"}
+    M -- yes --> V["Missing details<br/>Claude Haiku 5.5, 3 runs"]
+    V --> L["Add the label first,<br/>post the comment last"]
+    M -- no --> L2["Add the label only"]
     A -.- G["redeliver.py<br/>asks GitHub to resend lost events"]
 ```
 
@@ -43,7 +49,12 @@ flowchart TD
 | `db.py` | SQLite job table. The delivery ID is the primary key, so a repeat delivery can't make a second job |
 | `worker.py` | Claims the oldest queued job, retries with backoff, recovers jobs a crash left in `running` |
 | `redeliver.py` | Logs in as the app with a short-lived JWT and resends deliveries that never arrived |
+| `process.py` | Runs one issue: looks for its own comment, fetches the current text, decides, then posts or only logs |
+| `triage.py` | Decides the label and the comment text. Never talks to GitHub, so it's easy to test |
 | `labeller.py` | One Claude call per issue, limited to that repo's own labels |
+| `details.py` | Finds missing details: rules, then three Claude calls that have to agree |
+| `comment.py` | Every sentence the bot can post, and the check for "did I already comment?" |
+| `github_app.py` | Every call to GitHub: login, issues, labels, comments |
 
 ## What already works
 
@@ -55,7 +66,24 @@ I tested each of these with real GitHub events, not only fakes:
 - **A crash mid-job doesn't lose the job.** When the worker starts, it puts jobs left in `running` back in the queue. I killed it mid-job on purpose to check. This assumes a single worker.
 - **Failures get retried.** After 2 s, then 4 s, and the job's marked `failed` after 3 attempts. I tested it with a fake outage switch.
 - **Lost deliveries are rescued.** GitHub doesn't resend failed deliveries by itself. `redeliver.py` finds events with no successful attempt and asks GitHub to resend them, gives up after 3 tries, and is safe to run twice.
-- **Least privilege.** Read-only access to issues until the comment code exists, installed on a sandbox repo only, secrets in git-ignored files.
+- **Least privilege.** The app could only read issues until the comment code existed. Now it can write to issues and nothing else. It's installed on a sandbox repo only, and secrets stay in git-ignored files.
+
+## Writing on GitHub, exactly once
+
+The bot starts in **shadow mode**: it runs everything on a real issue and only logs the label and comment it would have posted. It writes to GitHub only when `FIRST_RESPONDER_LIVE` is exactly `1`, so a missing or misspelled setting keeps it quiet.
+
+**The hard case is a crash right after the comment goes up.** The comment is public, but the database never heard about it, so the job runs again. I added a switch that kills the worker at exactly that point and tried it on my sandbox repo:
+
+| Moment | GitHub | Job table |
+|---|---|---|
+| Right after the crash | 1 comment | `running` |
+| After the restart | **still 1 comment** | `done` |
+
+- **It asks GitHub, not its own database.** Before doing anything else, it reads the issue's comments and looks for its own. If it's there, the rerun stops without a single Claude call.
+- **It recognises its comment by the author and a hidden marker.** The marker alone isn't enough, because anyone could paste it and switch the bot off.
+- **Label first, comment last.** Adding a label twice changes nothing, but a rerun stops as soon as it finds the comment. In the other order, a crash in between would leave the issue without a label for good.
+- **It keeps a type label that's already there,** from a template, a maintainer or an earlier run, instead of adding a second one.
+- **The model never writes public text.** It picks from fixed lists, and every sentence is written in advance. Otherwise a stranger could put a link in an issue and get the bot to repeat it.
 
 ## The labeller, and how I measure it
 
@@ -125,13 +153,25 @@ Maintainers often have to reply "which version?" or "can you paste the full erro
 | ...and not if the reporter already pasted a code block | 14 |
 | Accept "any", "latest", "main" and "tip of tree" as a version | 11 |
 
-**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so a second layer asks Claude Haiku 5.5, with six rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
+**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so a second layer asks Claude Haiku 5.5, with eight rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
 
-**Unsure means ask a person.** On borderline issues Haiku's answer changed from run to run, so each issue gets three runs. If all three agree a detail is missing, the bot asks the reporter. If only one or two do, it leaves a short note for maintainers with the reason instead. On the 72 bug reports: 5 questions to reporters and 4 maintainer notes, for about 6 cents (216 calls). The most consistent questions were on reports where the reporter says they can't reproduce the bug.
+**Unsure means ask a person.** On borderline issues Haiku's answer changed from run to run, so each issue gets three runs. If all three agree a detail is missing, the bot asks the reporter. If only one or two do, it leaves a short note for maintainers with the reason instead.
+
+**A change that looked safe made it worse.** I added reason codes to the prompt, so the note could say why, and tested them on two or three issues. When I reran all 72 bug reports two days later, the bot asked more people, and some of the new questions were bad: two went to reporters who had already found the cause in the code. I went through the new ones one by one and fixed what they had in common:
+
+| Version | Questions to reporters | Notes for maintainers |
+|---|:---:|:---:|
+| Before the reason codes (17 Dec) | 5 | 4 |
+| With the reason codes (22 Dec) | 9 | 7 |
+| Two new rules: a known cause needs no error output, and a linked script counts as given | 7, then 5 on a repeat | 2, then 5 |
+| **If the report looks impossible to reproduce, tell the maintainer instead of asking (current)** | **3** | **4** |
+
+The last change came from a report I'd been counting as a success. All three runs agreed every time, but the bot was asking for exact steps from someone who had just written that they weren't sure how to reproduce it. Three runs agreeing shows the model is consistent, not that the question is useful. The full outputs from 22 December are in [`eval/results/`](eval/results), and every prompt change now gets a full rerun: 216 calls, roughly 10 cents by my estimate.
 
 **Honest notes:**
 - The answer key is weak. Only 4 of the 72 bug reports carry `S: awaiting response`, and maintainers often ask in a comment or just close the issue, so I read the issues by hand instead of trusting the label.
 - The bot asked about none of those 4. That's the trade-off I chose: it stays quiet unless it's sure.
+- Of the 3 questions it asks now, I'd call 2 fair. The third goes to someone who already gave the command. What's missing is their project file, and the bot has no sentence for that yet.
 - My own hand check had a mistake. I judged one issue as missing its traceback after reading a truncated preview. The full text had it, and Haiku was right.
 - All of this was tuned on the practice set. The held-back test set is still untouched, and it covers pip only so far.
 
@@ -160,14 +200,15 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [ ] Area and component labels: explored and parked for now. The most common area label in each repo has only 7 to 12 examples in the practice set, too few to measure
 - [x] Missing-details check for pip: rules plus Haiku, three runs per issue (poetry and pydantic next)
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
-- [ ] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice
+- [x] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice (crash-tested on the sandbox)
 - [ ] Prompt-injection tests, tracing per delivery, an eval gate in CI
 - [ ] Deployment with a spending alert, and a runbook
 - [ ] A public scorecard on real past issues (misses included), then shadow-mode installs where the bot decides but writes nothing
 
 ## Known limits
 
-- There's one worker only, because the crash recovery depends on it.
+- There's one worker only, because the crash recovery depends on it. Two workers could also both look for the comment, both find nothing, and both post.
+- Posting has only run on my own test repo, on a handful of issues.
 - `redeliver.py` reads the newest 100 deliveries, and I run it by hand for now.
 - I develop through smee.io, and it isn't deployed yet.
 - The numbers come from 80 practice issues. They're good for comparing versions, but they're not the final score yet.
@@ -192,8 +233,10 @@ GITHUB_APP_PRIVATE_KEY_PATH=app.pem
 uv run --env-file .env uvicorn server:app --port 8000 --reload             # webhook server
 npx smee-client -u "$(grep '^WEBHOOK_PROXY_URL=' .env | cut -d= -f2-)" -t http://localhost:8000/webhook
 uv run --env-file .env python worker.py                                    # worker (shadow mode: logs, posts nothing)
+FIRST_RESPONDER_LIVE=1 uv run --env-file .env python worker.py             # worker that really labels and comments
 uv run --env-file .env python redeliver.py                                 # resend failed deliveries
 uv run python -m eval.score_labels                                         # score the labeller
+uv run python -m eval.score_details                                        # missing details on the 72 pip bug reports
 ```
 
 </details>
