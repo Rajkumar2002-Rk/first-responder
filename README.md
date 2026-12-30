@@ -53,7 +53,7 @@ flowchart TD
 | `triage.py` | Decides the label and the comment text. Never talks to GitHub, so it's easy to test |
 | `labeller.py` | One Claude call per issue, limited to that repo's own labels |
 | `details.py` | Finds missing details with three Claude calls that have to agree. The older rules are kept as a baseline for the evals |
-| `projects.py` | The facts that differ per project: its name, what it is, how to print its version |
+| `projects.py` | The facts that differ per project: its name, what it is, how to print its version, how to ask for steps |
 | `comment.py` | Every sentence the bot can post, and the check for "did I already comment?" |
 | `github_app.py` | Every call to GitHub: login, issues, labels, comments |
 
@@ -154,7 +154,7 @@ Maintainers often have to reply "which version?" or "can you paste the full erro
 | ...and not if the reporter already pasted a code block | 14 |
 | Accept "any", "latest", "main" and "tip of tree" as a version | 11 |
 
-**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so the bot asks Claude Haiku 5.5 instead, with nine rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
+**Where rules stop.** Some reporters paste the error inline or as plain text, mention the version in the description, or give steps nobody could follow ("I did not test if this is reproducible"). Only reading can judge those, so the bot asks Claude Haiku 5.5 instead, with ten rules in the prompt that come straight from the issues I read. One detail mattered: Claude writes JSON in the schema's order, and with the answer field first it once answered "output missing" and then explained that nothing was missing. Putting the explanation first fixed that.
 
 **Unsure means ask a person.** On borderline issues Haiku's answer changed from run to run, so each issue gets three runs. If all three agree a detail is missing, the bot asks the reporter. If only one or two do, it leaves a short note for maintainers with the reason instead.
 
@@ -167,16 +167,24 @@ Maintainers often have to reply "which version?" or "can you paste the full erro
 | Two new rules: a known cause needs no error output, and a linked script counts as given | 7, then 5 on a repeat | 2, then 5 |
 | If the report looks impossible to reproduce, tell the maintainer instead of asking | 3 | 4 |
 | An error in a screenshot counts as given (29 Dec) | 5 | 3 |
-| **A wider definition of "can't reproduce" (current)** | **3** | **5** |
+| A wider definition of "can't reproduce" | 3 | 5 |
+| **Complete runnable code means the output isn't missing (30 Dec, current)** | **4** | **5** |
 
 The rule about reports that can't be reproduced came from one I'd been counting as a success. All three runs agreed every time, but the bot was asking for exact steps from someone who had just written that they weren't sure how to reproduce it. Three runs agreeing shows the model is consistent, not that the question is useful. It also came back once: in a rerun a week later, the same question was there again, because the reporter had written "not sure how to reproduce" and my prompt only said "couldn't reproduce". The model had read the report correctly, and my definition was too narrow. The full outputs from 22 December on are in [`eval/results/`](eval/results), and every prompt change now gets a full rerun: 216 calls, roughly 10 cents by my estimate.
 
 **Then Poetry.** The rules stay the same, and only the project's name and version command change (`projects.py`). On 25 old Poetry bug reports the bot would have asked 3 questions, and I'd call 2 of them fair. The third asked for an error the reporter had already shown in a screenshot, which the bot can't see, so that became a rule. On 25 more reports it had never seen, it would have asked nobody and left 3 notes. That's a good sign, not proof: 0 out of 25 still allows a real rate of up to about 12%.
 
+**Then Pydantic.** A bug in a library lives in someone's code, so here the bot asks for "a short code example" instead of "the exact commands". Two things came out of reading the first 50 reports:
+
+- **Never question the project's own team.** One of the bot's questions would have gone to a Pydantic team member who had written a two-class reminder. GitHub says how an author is connected to the repo, so owners, members and collaborators are skipped in plain Python, before any Claude call.
+- **Runnable code beats a pasted error.** 7 of the first 10 reports it flagged were flagged for a missing error, and most of them had a complete example that shows the error when you run it.
+
+On 25 more reports it had never seen, it would have asked one person, and I'd call that question fair. I had set the limit beforehand: at most 1 annoying question, or Pydantic stays off.
+
 **Honest notes:**
 - The answer key is weak. Only 4 of the 72 bug reports carry `S: awaiting response`, and maintainers often ask in a comment or just close the issue, so I read the issues by hand instead of trusting the label.
-- The bot asks none of those 4 reporters. In the latest run it leaves the maintainer a note on one of them. That's the trade-off I chose: it stays quiet unless it's sure.
-- I'd call all 3 questions in the latest run fair, but it's one run, and borderline issues move. One known miss still shows up sometimes: a reporter who gave the command but not their project file gets asked for the command, because the bot has no sentence for a missing file yet.
+- The bot asks none of those 4 reporters, and only sometimes leaves the maintainer a note on one of them. That's the trade-off I chose: it stays quiet unless it's sure.
+- On pip, I'd call 3 of the 4 questions in the latest run fair. The fourth is a known miss: a reporter who gave the command but not their project file gets asked for the command, because the bot has no sentence for a missing file yet. Borderline issues move between runs, so expect 3 to 5 questions on these 72 reports.
 - My own hand check had a mistake. I judged one issue as missing its traceback after reading a truncated preview. The full text had it, and Haiku was right.
 - All of this was tuned on the practice set. The held-back test set is still untouched.
 
@@ -203,7 +211,7 @@ The issue text in `eval/data/` is a snapshot of public GitHub issues from the fo
 - [x] Enforce one type label in code, not only in the prompt (exp 4: precision 68% to 79%)
 - [x] Model comparison: Haiku, Sonnet, gpt-6-luna and a local Qwen model on the same 80 issues (Haiku stays)
 - [ ] Area and component labels: explored and parked for now. The most common area label in each repo has only 7 to 12 examples in the practice set, too few to measure
-- [x] Missing-details check for pip and Poetry: Haiku, three runs per issue, with a rules-only baseline on pip (pydantic next)
+- [x] Missing-details check for pip, Poetry and Pydantic: Haiku, three runs per issue, with a rules-only baseline on pip. Black has no issue form and isn't covered
 - [ ] Duplicate detection: keyword search first, then a small agent only if it measurably wins
 - [x] One comment per issue, with a hidden marker checked before writing, so a retry never comments twice (crash-tested on the sandbox)
 - [ ] Prompt-injection tests, tracing per delivery, an eval gate in CI
