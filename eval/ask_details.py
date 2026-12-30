@@ -2,15 +2,15 @@ import json
 from details import missing_details_vote
 from labeller import MODEL, MODEL_PRICES
 
-REPO = "python-poetry/poetry"
-BUG_LABEL = "kind/bug"
+REPO = "pydantic/pydantic"
+BUG_LABELS = ["bug V1", "bug V2"]
 SAMPLE = 25
-START = 25
+START = 0
     
 with open("eval/data/dev.json") as f:
     dev = json.load(f)
 
-bugs = [issue for issue in dev if issue["repo"] == REPO and BUG_LABEL in issue["labels"]] [START:START + SAMPLE]
+bugs = [issue for issue in dev if issue["repo"] == REPO and any(label in issue["labels"] for label in BUG_LABELS)] [START:START + SAMPLE]
 
 asked, noted, total_in, total_out = 0, 0, 0, 0
 for issue in bugs:

@@ -17,7 +17,8 @@ def process_issue(repo, issue_number, installation_id):
         "number": raw["number"],
         "title": raw["title"],
         "body": raw["body"],
-        "current_labels": [label["name"] for label in raw["labels"] ]
+        "current_labels": [label["name"] for label in raw["labels"]],
+        "author_association": raw["author_association"]
     }
     menu = list_labels(repo, token)
     result = triage(issue, menu)

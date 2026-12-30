@@ -32,9 +32,9 @@ TYPE_LABELS = {
 }   
 
 BUG_LABELS = {
-    "pypa/pip": "type: bug",
-    "Rajkumar2002-Rk/first-responder-sandbox": "bug",
-    "python-poetry/poetry": "kind/bug",
+    "pypa/pip": ["type: bug"],
+    "Rajkumar2002-Rk/first-responder-sandbox": ["bug"],
+    "python-poetry/poetry": ["kind/bug"],
 }
 
 MODEL_PRICES = {
