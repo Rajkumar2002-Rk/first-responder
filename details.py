@@ -13,6 +13,7 @@ Rules:
 - If the reporter already explains what causes the bug (for example the exact line, function or commit that is wrong), the error output is not missing, even if it isn't pasted.
 - An error pasted anywhere, in any form (code block, inline, plain text) counts as given.
 - If the error is shown in a screenshot (for example an image right after "it shows this error"), the output is not missing, even if you can't read the image.
+- If the report includes complete code that anyone can run to see the problem (for example a short script with its imports), the output is not missing, even if the error text isn't pasted. A shell command alone doesn't count.
 - "any", "latest", "main", "tip of tree" count as a version.
 - Any detail given anywhere in the issue counts, not just in its own field.
 - Steps count only if they're enough to reproduce the bug.

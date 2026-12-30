@@ -35,6 +35,7 @@ BUG_LABELS = {
     "pypa/pip": ["type: bug"],
     "Rajkumar2002-Rk/first-responder-sandbox": ["bug"],
     "python-poetry/poetry": ["kind/bug"],
+    "pydantic/pydantic": ["bug V1", "bug V2"],
 }
 
 MODEL_PRICES = {

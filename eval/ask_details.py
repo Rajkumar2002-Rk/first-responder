@@ -5,7 +5,7 @@ from labeller import MODEL, MODEL_PRICES
 REPO = "pydantic/pydantic"
 BUG_LABELS = ["bug V1", "bug V2"]
 SAMPLE = 25
-START = 0
+START = 50
     
 with open("eval/data/dev.json") as f:
     dev = json.load(f)
